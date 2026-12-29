@@ -314,9 +314,10 @@ class ClickCombinationTest {
 
     @ParameterizedTest
     @ValueSource(shorts = {1, 404})
-    void givenDuplicatePackedValueAsFinalClick_whenFromArrayAndFinalClick_thenThrowsIAE() {
-        short[] array = new short[] {1, 403};
-        short finalClick = 1;
+    void givenDuplicatePackedValueAsFinalClick_whenFromArrayAndFinalClick_thenThrowsIAE(
+            short duplicatePackedValue) {
+        short[] array = new short[] {duplicatePackedValue, 403};
+        short finalClick = duplicatePackedValue;
 
         assertThatIllegalArgumentException().isThrownBy(() -> ClickCombination
                 .fromArrayAndFinalClick(Grid.ValueFormat.PACKED, array, finalClick));

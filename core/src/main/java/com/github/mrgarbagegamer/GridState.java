@@ -1,7 +1,7 @@
 package com.github.mrgarbagegamer;
 
 import static com.github.mrgarbagegamer.Grid.ValueFormat.indexIterableToPackedList;
-import static com.github.mrgarbagegamer.Grid.ValueFormat.packedIterableToPackedList;
+import static com.github.mrgarbagegamer.Grid.ValueFormat.packedIterableToIndexList;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeNull;
 import static com.google.common.base.Preconditions.checkArgument;
 
@@ -110,7 +110,7 @@ public record GridState(long lowerState, long upperState) {
             if (outputFormat == Grid.ValueFormat.PACKED && inputFormat == Grid.ValueFormat.INDEX)
                 return indexIterableToPackedList(subList);
             else
-                return packedIterableToPackedList(subList);
+                return packedIterableToIndexList(subList);
         }
     }
 

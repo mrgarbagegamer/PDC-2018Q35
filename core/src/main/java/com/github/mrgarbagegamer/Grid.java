@@ -230,7 +230,7 @@ public abstract class Grid {
             return replaceAllSafely(indices, ValueFormat::indexToPacked);
         }
 
-        static ShortList packedIterableToPackedList(Iterable<? extends Short> packedValues) {
+        static ShortList packedIterableToIndexList(Iterable<? extends Short> packedValues) {
             return replaceAllSafely(packedValues, ValueFormat::packedToIndex);
         }
     }

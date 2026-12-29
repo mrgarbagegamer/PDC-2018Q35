@@ -38,74 +38,71 @@ class ClickCombinationTest {
     }
 
     @Test
-    void givenNullCombination_whenFromIterable_thenThrowsNPE() {
+    void givenNullIterable_whenFromIterable_thenThrowsNPE() {
         assertThatNullPointerException()
                 .isThrownBy(() -> ClickCombination.fromIterable(Grid.ValueFormat.INDEX, null));
     }
 
     @Test
-    void givenEmptyCombination_whenFromIterable_thenReturnsEmpty() {
-        ShortList combination = ShortList.of();
+    void givenEmptyIterable_whenFromIterable_thenReturnsEmpty() {
+        ShortList iterable = ShortList.of();
 
-        ClickCombination result = ClickCombination.fromIterable(Grid.ValueFormat.INDEX,
-                combination);
+        ClickCombination result = ClickCombination.fromIterable(Grid.ValueFormat.INDEX, iterable);
 
         assertThat(result).isEqualTo(ClickCombination.EMPTY);
     }
 
     @Test
-    void givenNullClickInBoxedCombination_whenFromIterable_thenThrowsNPE() {
-        List<Short> combination = Arrays.asList(null, (short) 1);
+    void givenNullClickInBoxedIterable_whenFromIterable_thenThrowsNPE() {
+        List<Short> iterable = Arrays.asList(null, (short) 1);
 
-        assertThatNullPointerException().isThrownBy(
-                () -> ClickCombination.fromIterable(Grid.ValueFormat.INDEX, combination));
+        assertThatNullPointerException()
+                .isThrownBy(() -> ClickCombination.fromIterable(Grid.ValueFormat.INDEX, iterable));
     }
 
     @ParameterizedTest
     @ValueSource(shorts = {-1, 110})
-    void givenInvalidIndexInCombination_whenFromIterable_thenThrowsIAE(short invalidIndex) {
-        ShortList combination = ShortList.of(invalidIndex);
+    void givenInvalidIndexInIterable_whenFromIterable_thenThrowsIAE(short invalidIndex) {
+        ShortList iterable = ShortList.of(invalidIndex);
 
-        assertThatIllegalArgumentException().isThrownBy(
-                () -> ClickCombination.fromIterable(Grid.ValueFormat.INDEX, combination));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> ClickCombination.fromIterable(Grid.ValueFormat.INDEX, iterable));
     }
 
     @ParameterizedTest
     @ValueSource(shorts = {-1, 710, 16, 64, 118})
-    void givenInvalidPackedValueInCombination_whenFromIterable_thenThrowsIAE(
+    void givenInvalidPackedValueInIterable_whenFromIterable_thenThrowsIAE(
             short invalidPackedValue) {
-        ShortList combination = ShortList.of(invalidPackedValue);
+        ShortList iterable = ShortList.of(invalidPackedValue);
 
-        assertThatIllegalArgumentException().isThrownBy(
-                () -> ClickCombination.fromIterable(Grid.ValueFormat.PACKED, combination));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> ClickCombination.fromIterable(Grid.ValueFormat.PACKED, iterable));
     }
 
     @ParameterizedTest
     @ValueSource(shorts = {1, 66})
-    void givenDuplicateIndexInCombination_whenFromIterable_thenThrowsIAE(short duplicateIndex) {
-        ShortList combination = ShortList.of(duplicateIndex, (short) 65, duplicateIndex);
+    void givenDuplicateIndexInIterable_whenFromIterable_thenThrowsIAE(short duplicateIndex) {
+        ShortList iterable = ShortList.of(duplicateIndex, (short) 65, duplicateIndex);
 
-        assertThatIllegalArgumentException().isThrownBy(
-                () -> ClickCombination.fromIterable(Grid.ValueFormat.INDEX, combination));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> ClickCombination.fromIterable(Grid.ValueFormat.INDEX, iterable));
     }
 
     @ParameterizedTest
     @ValueSource(shorts = {1, 404})
-    void givenDuplicatePackedValueInCombination_whenFromIterable_thenThrowsIAE(
+    void givenDuplicatePackedValueInIterable_whenFromIterable_thenThrowsIAE(
             short duplicatePackedValue) {
-        ShortList combination = ShortList.of(duplicatePackedValue, (short) 403,
-                duplicatePackedValue);
+        ShortList iterable = ShortList.of(duplicatePackedValue, (short) 403, duplicatePackedValue);
 
-        assertThatIllegalArgumentException().isThrownBy(
-                () -> ClickCombination.fromIterable(Grid.ValueFormat.PACKED, combination));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> ClickCombination.fromIterable(Grid.ValueFormat.PACKED, iterable));
     }
 
     @Test
-    void givenValidCombination_whenFromIterableWithIndexFormat_thenReturnsCorrectClickCombination() {
-        ShortList combination = ShortList.of((short) 1, (short) 65, (short) 0);
+    void givenValidIterable_whenFromIterableWithIndexFormat_thenReturnsCorrectClickCombination() {
+        ShortList iterable = ShortList.of((short) 1, (short) 65, (short) 0);
 
-        ClickCombination result = ClickCombination.fromIterable(Grid.ValueFormat.INDEX,
-                combination);
+        ClickCombination result = ClickCombination.fromIterable(Grid.ValueFormat.INDEX, iterable);
 
         assertSoftly(softly -> {
             softly.assertThat(result.lowerMask()).as("check lower mask").isEqualTo(0b11L);
@@ -114,11 +111,10 @@ class ClickCombinationTest {
     }
 
     @Test
-    void givenValidCombination_whenFromIterableWithPackedFormat_thenReturnsCorrectClickCombination() {
-        ShortList combination = ShortList.of((short) 1, (short) 403, (short) 0);
+    void givenValidIterable_whenFromIterableWithPackedFormat_thenReturnsCorrectClickCombination() {
+        ShortList iterable = ShortList.of((short) 1, (short) 403, (short) 0);
 
-        ClickCombination result = ClickCombination.fromIterable(Grid.ValueFormat.PACKED,
-                combination);
+        ClickCombination result = ClickCombination.fromIterable(Grid.ValueFormat.PACKED, iterable);
 
         assertSoftly(softly -> {
             softly.assertThat(result.lowerMask()).as("check lower mask").isEqualTo(0b11L);
@@ -128,70 +124,67 @@ class ClickCombinationTest {
 
     @Test
     void givenNullFormat_whenFromArray_thenThrowsNPE() {
-        short[] combination = new short[1];
+        short[] array = new short[1];
 
-        assertThatNullPointerException()
-                .isThrownBy(() -> ClickCombination.fromArray(null, combination));
+        assertThatNullPointerException().isThrownBy(() -> ClickCombination.fromArray(null, array));
     }
 
     @Test
-    void givenNullCombination_whenFromArray_thenThrowsNPE() {
+    void givenNullArray_whenFromArray_thenThrowsNPE() {
         assertThatNullPointerException()
                 .isThrownBy(() -> ClickCombination.fromArray(Grid.ValueFormat.INDEX, null));
     }
 
     @Test
-    void givenEmptyCombination_whenFromArray_thenReturnsEmpty() {
-        short[] combination = new short[0];
+    void givenEmptyArray_whenFromArray_thenReturnsEmpty() {
+        short[] array = new short[0];
 
-        ClickCombination result = ClickCombination.fromArray(Grid.ValueFormat.INDEX, combination);
+        ClickCombination result = ClickCombination.fromArray(Grid.ValueFormat.INDEX, array);
 
         assertThat(result).isEqualTo(ClickCombination.EMPTY);
     }
 
     @ParameterizedTest
     @ValueSource(shorts = {-1, 110})
-    void givenInvalidIndexInCombination_whenFromArray_thenThrowsIAE(short invalidIndex) {
-        short[] combination = new short[] {invalidIndex};
+    void givenInvalidIndexInArray_whenFromArray_thenThrowsIAE(short invalidIndex) {
+        short[] array = new short[] {invalidIndex};
 
         assertThatIllegalArgumentException()
-                .isThrownBy(() -> ClickCombination.fromArray(Grid.ValueFormat.INDEX, combination));
+                .isThrownBy(() -> ClickCombination.fromArray(Grid.ValueFormat.INDEX, array));
     }
 
     @ParameterizedTest
     @ValueSource(shorts = {-1, 710, 16, 64, 118})
-    void givenInvalidPackedValueInCombination_whenFromArray_thenThrowsIAE(
-            short invalidPackedValue) {
-        short[] combination = new short[] {invalidPackedValue};
+    void givenInvalidPackedValueInArray_whenFromArray_thenThrowsIAE(short invalidPackedValue) {
+        short[] array = new short[] {invalidPackedValue};
 
         assertThatIllegalArgumentException()
-                .isThrownBy(() -> ClickCombination.fromArray(Grid.ValueFormat.PACKED, combination));
+                .isThrownBy(() -> ClickCombination.fromArray(Grid.ValueFormat.PACKED, array));
     }
 
     @ParameterizedTest
     @ValueSource(shorts = {1, 66})
-    void givenDuplicateIndexInCombination_whenFromArray_thenThrowsIAE(short duplicateIndex) {
-        short[] combination = new short[] {duplicateIndex, 65, duplicateIndex};
+    void givenDuplicateIndexInArray_whenFromArray_thenThrowsIAE(short duplicateIndex) {
+        short[] array = new short[] {duplicateIndex, 65, duplicateIndex};
 
         assertThatIllegalArgumentException()
-                .isThrownBy(() -> ClickCombination.fromArray(Grid.ValueFormat.INDEX, combination));
+                .isThrownBy(() -> ClickCombination.fromArray(Grid.ValueFormat.INDEX, array));
     }
 
     @ParameterizedTest
     @ValueSource(shorts = {1, 404})
-    void givenDuplicatePackedValueInCombination_whenFromArray_thenThrowsIAE(
-            short duplicatePackedValue) {
-        short[] combination = new short[] {duplicatePackedValue, 403, duplicatePackedValue};
+    void givenDuplicatePackedValueInArray_whenFromArray_thenThrowsIAE(short duplicatePackedValue) {
+        short[] array = new short[] {duplicatePackedValue, 403, duplicatePackedValue};
 
         assertThatIllegalArgumentException()
-                .isThrownBy(() -> ClickCombination.fromArray(Grid.ValueFormat.PACKED, combination));
+                .isThrownBy(() -> ClickCombination.fromArray(Grid.ValueFormat.PACKED, array));
     }
 
     @Test
-    void givenValidCombination_whenFromArrayWithIndexFormat_thenReturnsCorrectClickCombination() {
-        short[] combination = new short[] {1, 65, 0};
+    void givenValidArray_whenFromArrayWithIndexFormat_thenReturnsCorrectClickCombination() {
+        short[] array = new short[] {1, 65, 0};
 
-        ClickCombination result = ClickCombination.fromArray(Grid.ValueFormat.INDEX, combination);
+        ClickCombination result = ClickCombination.fromArray(Grid.ValueFormat.INDEX, array);
 
         assertSoftly(softly -> {
             softly.assertThat(result.lowerMask()).as("check lower mask").isEqualTo(0b11L);
@@ -200,10 +193,10 @@ class ClickCombinationTest {
     }
 
     @Test
-    void givenValidCombination_whenFromArrayWithPackedFormat_thenReturnsCorrectClickCombination() {
-        short[] combination = new short[] {1, 403, 0};
+    void givenValidArray_whenFromArrayWithPackedFormat_thenReturnsCorrectClickCombination() {
+        short[] array = new short[] {1, 403, 0};
 
-        ClickCombination result = ClickCombination.fromArray(Grid.ValueFormat.PACKED, combination);
+        ClickCombination result = ClickCombination.fromArray(Grid.ValueFormat.PACKED, array);
 
         assertSoftly(softly -> {
             softly.assertThat(result.lowerMask()).as("check lower mask").isEqualTo(0b11L);
@@ -213,15 +206,15 @@ class ClickCombinationTest {
 
     @Test
     void givenNullFormat_whenFromArrayAndFinalClick_thenThrowsNPE() {
-        short[] prefix = new short[1];
+        short[] array = new short[1];
         short finalClick = 0;
 
-        assertThatNullPointerException().isThrownBy(
-                () -> ClickCombination.fromArrayAndFinalClick(null, prefix, finalClick));
+        assertThatNullPointerException()
+                .isThrownBy(() -> ClickCombination.fromArrayAndFinalClick(null, array, finalClick));
     }
 
     @Test
-    void givenNullPrefix_whenFromArrayAndFinalClick_thenThrowsNPE() {
+    void givenNullArray_whenFromArrayAndFinalClick_thenThrowsNPE() {
         short finalClick = 0;
 
         assertThatNullPointerException().isThrownBy(() -> ClickCombination
@@ -230,28 +223,28 @@ class ClickCombinationTest {
 
     @ParameterizedTest
     @ValueSource(shorts = {-1, 110})
-    void givenInvalidIndexInPrefix_whenFromArrayAndFinalClick_thenThrowsIAE(short invalidIndex) {
-        short[] prefix = new short[] {invalidIndex};
+    void givenInvalidIndexInArray_whenFromArrayAndFinalClick_thenThrowsIAE(short invalidIndex) {
+        short[] array = new short[] {invalidIndex};
         short finalClick = 0;
 
         assertThatIllegalArgumentException().isThrownBy(() -> ClickCombination
-                .fromArrayAndFinalClick(Grid.ValueFormat.INDEX, prefix, finalClick));
+                .fromArrayAndFinalClick(Grid.ValueFormat.INDEX, array, finalClick));
     }
 
     @ParameterizedTest
     @ValueSource(shorts = {-1, 110})
     void givenInvalidIndexAsFinalClick_whenFromArrayAndFinalClick_thenThrowsIAE(
             short invalidIndex) {
-        short[] prefix = new short[] {0};
+        short[] array = new short[] {0};
         short finalClick = invalidIndex;
 
         assertThatIllegalArgumentException().isThrownBy(() -> ClickCombination
-                .fromArrayAndFinalClick(Grid.ValueFormat.INDEX, prefix, finalClick));
+                .fromArrayAndFinalClick(Grid.ValueFormat.INDEX, array, finalClick));
     }
 
     @ParameterizedTest
     @ValueSource(shorts = {-1, 110})
-    void givenEmptyPrefixAndInvalidFinalClick_whenFromArrayAndFinalClickWithIndexFormat_thenThrowsIAE(
+    void givenEmptyArrayAndInvalidFinalClick_whenFromArrayAndFinalClickWithIndexFormat_thenThrowsIAE(
             short invalidIndex) {
         assertThatIllegalArgumentException().isThrownBy(() -> ClickCombination
                 .fromArrayAndFinalClick(Grid.ValueFormat.INDEX, new short[0], invalidIndex));
@@ -259,29 +252,29 @@ class ClickCombinationTest {
 
     @ParameterizedTest
     @ValueSource(shorts = {-1, 710, 16, 64, 118})
-    void givenInvalidPackedValueInPrefix_whenFromArrayAndFinalClick_thenThrowsIAE(
+    void givenInvalidPackedValueInArray_whenFromArrayAndFinalClick_thenThrowsIAE(
             short invalidPackedValue) {
-        short[] prefix = new short[] {invalidPackedValue};
+        short[] array = new short[] {invalidPackedValue};
         short finalClick = 0;
 
         assertThatIllegalArgumentException().isThrownBy(() -> ClickCombination
-                .fromArrayAndFinalClick(Grid.ValueFormat.PACKED, prefix, finalClick));
+                .fromArrayAndFinalClick(Grid.ValueFormat.PACKED, array, finalClick));
     }
 
     @ParameterizedTest
     @ValueSource(shorts = {-1, 710, 16, 64, 118})
     void givenInvalidPackedValueAsFinalClick_whenFromArrayAndFinalClick_thenThrowsIAE(
             short invalidPackedValue) {
-        short[] prefix = new short[] {0};
+        short[] array = new short[] {0};
         short finalClick = invalidPackedValue;
 
         assertThatIllegalArgumentException().isThrownBy(() -> ClickCombination
-                .fromArrayAndFinalClick(Grid.ValueFormat.PACKED, prefix, finalClick));
+                .fromArrayAndFinalClick(Grid.ValueFormat.PACKED, array, finalClick));
     }
 
     @ParameterizedTest
     @ValueSource(shorts = {-1, 710, 16, 64, 118})
-    void givenEmptyPrefixAndInvalidFinalClick_whenFromArrayAndFinalClickWithPackedFormat_thenThrowsIAE(
+    void givenEmptyArrayAndInvalidFinalClick_whenFromArrayAndFinalClickWithPackedFormat_thenThrowsIAE(
             short invalidPackedValue) {
         assertThatIllegalArgumentException().isThrownBy(() -> ClickCombination
                 .fromArrayAndFinalClick(Grid.ValueFormat.PACKED, new short[0], invalidPackedValue));
@@ -289,54 +282,53 @@ class ClickCombinationTest {
 
     @ParameterizedTest
     @ValueSource(shorts = {1, 66})
-    void givenDuplicateIndexInPrefix_whenFromArrayAndFinalClick_thenThrowsIAE(
-            short duplicateIndex) {
-        short[] prefix = new short[] {duplicateIndex, 65, duplicateIndex};
+    void givenDuplicateIndexInArray_whenFromArrayAndFinalClick_thenThrowsIAE(short duplicateIndex) {
+        short[] array = new short[] {duplicateIndex, 65, duplicateIndex};
         short finalClick = 0;
 
         assertThatIllegalArgumentException().isThrownBy(() -> ClickCombination
-                .fromArrayAndFinalClick(Grid.ValueFormat.INDEX, prefix, finalClick));
+                .fromArrayAndFinalClick(Grid.ValueFormat.INDEX, array, finalClick));
     }
 
     @ParameterizedTest
     @ValueSource(shorts = {1, 66})
     void givenDuplicateIndexAsFinalClick_whenFromArrayAndFinalClick_thenThrowsIAE(
             short duplicateIndex) {
-        short[] prefix = new short[] {duplicateIndex, 65};
+        short[] array = new short[] {duplicateIndex, 65};
         short finalClick = duplicateIndex;
 
         assertThatIllegalArgumentException().isThrownBy(() -> ClickCombination
-                .fromArrayAndFinalClick(Grid.ValueFormat.INDEX, prefix, finalClick));
+                .fromArrayAndFinalClick(Grid.ValueFormat.INDEX, array, finalClick));
     }
 
     @ParameterizedTest
     @ValueSource(shorts = {1, 404})
-    void givenDuplicatePackedValueInPrefix_whenFromArrayAndFinalClick_thenThrowsIAE(
+    void givenDuplicatePackedValueInArray_whenFromArrayAndFinalClick_thenThrowsIAE(
             short duplicatePackedValue) {
-        short[] prefix = new short[] {duplicatePackedValue, 403, duplicatePackedValue};
+        short[] array = new short[] {duplicatePackedValue, 403, duplicatePackedValue};
         short finalClick = 0;
 
         assertThatIllegalArgumentException().isThrownBy(() -> ClickCombination
-                .fromArrayAndFinalClick(Grid.ValueFormat.PACKED, prefix, finalClick));
+                .fromArrayAndFinalClick(Grid.ValueFormat.PACKED, array, finalClick));
     }
 
     @ParameterizedTest
     @ValueSource(shorts = {1, 404})
     void givenDuplicatePackedValueAsFinalClick_whenFromArrayAndFinalClick_thenThrowsIAE() {
-        short[] prefix = new short[] {1, 403};
+        short[] array = new short[] {1, 403};
         short finalClick = 1;
 
         assertThatIllegalArgumentException().isThrownBy(() -> ClickCombination
-                .fromArrayAndFinalClick(Grid.ValueFormat.PACKED, prefix, finalClick));
+                .fromArrayAndFinalClick(Grid.ValueFormat.PACKED, array, finalClick));
     }
 
     @Test
-    void givenValidPrefixAndFinalClick_whenFromArrayAndFinalClickWithIndexFormat_thenReturnsCorrectClickCombination() {
-        short[] prefix = new short[] {0, 1};
+    void givenValidArrayAndFinalClick_whenFromArrayAndFinalClickWithIndexFormat_thenReturnsCorrectClickCombination() {
+        short[] array = new short[] {0, 1};
         short finalClick = 65;
 
         ClickCombination result = ClickCombination.fromArrayAndFinalClick(Grid.ValueFormat.INDEX,
-                prefix, finalClick);
+                array, finalClick);
 
         assertSoftly(softly -> {
             softly.assertThat(result.lowerMask()).as("check lower mask").isEqualTo(0b11L);
@@ -345,12 +337,12 @@ class ClickCombinationTest {
     }
 
     @Test
-    void givenEmptyPrefixAndValidFinalClick_whenFromArrayAndFinalClickWithIndexFormat_thenReturnsCorrectClickCombination() {
-        short[] prefix = new short[0];
+    void givenEmptyArrayAndValidFinalClick_whenFromArrayAndFinalClickWithIndexFormat_thenReturnsCorrectClickCombination() {
+        short[] array = new short[0];
         short finalClick = 65;
 
         ClickCombination result = ClickCombination.fromArrayAndFinalClick(Grid.ValueFormat.INDEX,
-                prefix, finalClick);
+                array, finalClick);
 
         assertSoftly(softly -> {
             softly.assertThat(result.lowerMask()).as("check lower mask").isEqualTo(0L);
@@ -359,12 +351,12 @@ class ClickCombinationTest {
     }
 
     @Test
-    void givenValidPrefixAndFinalClick_whenFromArrayAndFinalClickWithPackedFormat_thenReturnsCorrectClickCombination() {
-        short[] prefix = new short[] {0, 1};
+    void givenValidArrayAndFinalClick_whenFromArrayAndFinalClickWithPackedFormat_thenReturnsCorrectClickCombination() {
+        short[] array = new short[] {0, 1};
         short finalClick = 403;
 
         ClickCombination result = ClickCombination.fromArrayAndFinalClick(Grid.ValueFormat.PACKED,
-                prefix, finalClick);
+                array, finalClick);
 
         assertSoftly(softly -> {
             softly.assertThat(result.lowerMask()).as("check lower mask").isEqualTo(0b11L);
@@ -373,12 +365,12 @@ class ClickCombinationTest {
     }
 
     @Test
-    void givenEmptyPrefixAndValidFinalClick_whenFromArrayAndFinalClickWithPackedFormat_thenReturnsCorrectClickCombination() {
-        short[] prefix = new short[0];
+    void givenEmptyArrayAndValidFinalClick_whenFromArrayAndFinalClickWithPackedFormat_thenReturnsCorrectClickCombination() {
+        short[] array = new short[0];
         short finalClick = 403;
 
         ClickCombination result = ClickCombination.fromArrayAndFinalClick(Grid.ValueFormat.PACKED,
-                prefix, finalClick);
+                array, finalClick);
 
         assertSoftly(softly -> {
             softly.assertThat(result.lowerMask()).as("check lower mask").isEqualTo(0L);

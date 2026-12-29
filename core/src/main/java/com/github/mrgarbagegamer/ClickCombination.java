@@ -56,11 +56,10 @@ import it.unimi.dsi.fastutil.shorts.ShortUnaryOperator;
  *                  cells
  * @param upperMask the upper 45 bits of the click combination, representing clicks in the remaining
  *                  cells
- * 
  */
 @Immutable
 public record ClickCombination(long lowerMask, long upperMask) {
-    private static final int LOWER_BITS = Long.SIZE;
+    private static final int LOWER_BITS = Long.SIZE; // 64
     private static final int UPPER_BITS = Grid.NUM_CELLS - LOWER_BITS; // 45
     private static final long UPPER_MAX_VALUE = (1L << UPPER_BITS) - 1; // 2^45 - 1
 
@@ -92,18 +91,20 @@ public record ClickCombination(long lowerMask, long upperMask) {
         mustNotBeNull(iterator, "iterator");
         mustNotBeNull(toIndexConverter, "toIndexConverter");
 
-        long lowerMask = 0;
-        long upperMask = 0;
+        long lowerMask = 0L;
+        long upperMask = 0L;
 
         while (iterator.hasNext()) {
+            // Convert the short to an index (and validate that it's within bounds):
             short index = toIndexConverter.apply(iterator.nextShort());
 
+            // Use bitwise AND to ensure the shift is within bounds
+            long bit = 1L << (index & LOWER_BITS - 1);
+
             if (index < LOWER_BITS) {
-                long bit = 1L << index;
                 checkArgument((lowerMask & bit) == 0L, "Duplicate click of cell index: %s", index);
                 lowerMask |= bit;
             } else {
-                long bit = 1L << (index - LOWER_BITS);
                 checkArgument((upperMask & bit) == 0L, "Duplicate click of cell index: %s", index);
                 upperMask |= bit;
             }
@@ -125,19 +126,20 @@ public record ClickCombination(long lowerMask, long upperMask) {
      * cell indices} or {@link Grid.ValueFormat#PACKED packed values} depending on the specified
      * {@code format}.
      * 
-     * @param format   a {@link Grid.ValueFormat} indicating whether the collection contains cell
+     * @param format   a {@link Grid.ValueFormat} indicating whether the iterable contains cell
      *                 indices or packed values
-     * @param iterable a collection of shorts representing either cell indices or packed values,
+     * @param iterable an iterable of shorts representing either cell indices or packed values,
      *                 depending on the specified {@code format}
      * @return a {@code ClickCombination} representing the specified combination of clicks
-     * @throws NullPointerException     if {@code format} or {@code combination} is null
-     * @throws IllegalArgumentException if {@code combination} contains invalid values or duplicates
+     * @throws NullPointerException     if {@code format} or {@code iterable} is null
+     * @throws IllegalArgumentException if {@code iterable} contains invalid values or duplicates
      */
     public static ClickCombination fromIterable(Grid.ValueFormat format,
             Iterable<? extends Short> iterable) {
         mustNotBeNull(format, "format");
         mustNotBeNull(iterable, "iterable");
 
+        // Avoid allocating an iterator if the iterable is an empty collection:
         if (iterable instanceof Collection<?> c && c.isEmpty()) {
             return EMPTY;
         }
@@ -157,24 +159,24 @@ public record ClickCombination(long lowerMask, long upperMask) {
      * indices} or {@link Grid.ValueFormat#PACKED packed values} depending on the specified
      * {@code format}.
      * 
-     * @param format      a {@link Grid.ValueFormat} indicating whether the array contains cell
-     *                    indices or packed values
-     * @param combination an array of shorts representing either cell indices or packed values,
-     *                    depending on the specified {@code format}
+     * @param format a {@link Grid.ValueFormat} indicating whether the array contains cell indices
+     *               or packed values
+     * @param array  an array of shorts representing either cell indices or packed values, depending
+     *               on the specified {@code format}
      * @return a {@code ClickCombination} representing the specified combination of clicks
-     * @throws NullPointerException     if {@code format} or {@code combination} is null
-     * @throws IllegalArgumentException if {@code combination} contains invalid values or duplicates
+     * @throws NullPointerException     if {@code format} or {@code array} is null
+     * @throws IllegalArgumentException if {@code array} contains invalid values or duplicates
      */
-    public static ClickCombination fromArray(Grid.ValueFormat format, short... combination) {
+    public static ClickCombination fromArray(Grid.ValueFormat format, short... array) {
         mustNotBeNull(format, "format");
-        mustNotBeNull(combination, "combination");
+        mustNotBeNull(array, "array");
 
-        if (combination.length == 0) {
+        if (array.length == 0) {
             return EMPTY;
         }
 
         // Wrap the array in a ShortIterator to avoid unnecessary boxing/unboxing
-        ShortIterator iterator = ShortIterators.wrap(combination);
+        ShortIterator iterator = ShortIterators.wrap(array);
 
         return fromFormatAndIterator(format, iterator);
     }
@@ -186,28 +188,33 @@ public record ClickCombination(long lowerMask, long upperMask) {
      * 
      * @param format     a {@link Grid.ValueFormat} indicating whether the array contains cell
      *                   indices or packed values
-     * @param prefix     an array of shorts representing either cell indices or packed values,
+     * @param array      an array of shorts representing either cell indices or packed values,
      *                   depending on the specified {@code format}
      * @param finalClick a short representing the final click to append to the combination, in the
      *                   same format as
      * @return a {@code ClickCombination} representing the specified combination of clicks with the
      *         final click appended
-     * @throws NullPointerException     if {@code format} or {@code prefix} is null
-     * @throws IllegalArgumentException if {@code prefix} or {@code finalClick} contains invalid
+     * @throws NullPointerException     if {@code format} or {@code array} is null
+     * @throws IllegalArgumentException if {@code array} or {@code finalClick} contains invalid
      *                                  values or duplicates
      */
-    public static ClickCombination fromArrayAndFinalClick(Grid.ValueFormat format, short[] prefix,
+    public static ClickCombination fromArrayAndFinalClick(Grid.ValueFormat format, short[] array,
             short finalClick) {
         mustNotBeNull(format, "format");
-        mustNotBeNull(prefix, "prefix");
+        mustNotBeNull(array, "array");
+
+        ShortIterator finalClickIterator = ShortIterators.singleton(finalClick);
+
+        // Avoid unnecessary wrapping if the format is empty, since we can directly create the
+        // combination from the final click
+        if (array.length == 0) {
+            return fromFormatAndIterator(format, finalClickIterator);
+        }
 
         // Wrap the array in a ShortIterator to avoid unnecessary boxing/unboxing
-        ShortIterator iterator = ShortIterators.wrap(prefix);
+        ShortIterator arrayIterator = ShortIterators.wrap(array);
 
-        // Create a new ShortIterator that appends the final click to the end of the original
-        // combination
-        ShortIterator combinedIterator = ShortIterators.concat(iterator,
-                ShortIterators.singleton(finalClick));
+        ShortIterator combinedIterator = ShortIterators.concat(arrayIterator, finalClickIterator);
 
         return fromFormatAndIterator(format, combinedIterator);
     }

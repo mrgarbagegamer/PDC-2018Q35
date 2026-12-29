@@ -155,13 +155,13 @@ public class Solver {
                     Unbox.box(this.config.numClicks()));
             this.logger.info(elapsedFormatted);
         } else {
-            final ClickCombination winningCombination = this.solverState.getSolution()
+            final ClickCombination solution = this.solverState.getSolution()
                     .orElseThrow(() -> new IllegalStateException(
-                            "Solver marked as complete but recorded no winning combination"));
+                            "Solver marked as complete but recorded no solution"));
 
-            checkState(winningCombination.size() == this.config.numClicks(),
-                    "Winning combination size (%s) does not match expected number of clicks (%s)",
-                    winningCombination.size(), this.config.numClicks());
+            checkState(solution.size() == this.config.numClicks(),
+                    "Solution size (%s) does not match expected number of clicks (%s)",
+                    solution.size(), this.config.numClicks());
 
             final Thread winningThread = this.solverState.getWinningThread()
                     .orElseThrow(() -> new IllegalStateException(
@@ -169,12 +169,12 @@ public class Solver {
 
             // Display results as a click combination
             this.logger.info("{} - Found the solution: {}", winningThread.getName(),
-                    winningCombination.toFormattedString(Grid.ValueFormat.PACKED));
+                    solution.toFormattedString(Grid.ValueFormat.PACKED));
             this.logger.info("{} - {}", winningThread.getName(), elapsedFormatted);
 
             // Verify solution
             final Grid puzzleGrid = Grid.withInitial(this.config.baseGridState());
-            puzzleGrid.click(winningCombination);
+            puzzleGrid.click(solution);
             logGrid(puzzleGrid, this.logger);
         }
 

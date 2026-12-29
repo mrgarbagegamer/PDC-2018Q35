@@ -191,7 +191,7 @@ public record ClickCombination(long lowerMask, long upperMask) {
      * @param array      an array of shorts representing either cell indices or packed values,
      *                   depending on the specified {@code format}
      * @param finalClick a short representing the final click to append to the combination, in the
-     *                   same format as
+     *                   same format as {@code format}
      * @return a {@code ClickCombination} representing the specified combination of clicks with the
      *         final click appended
      * @throws NullPointerException     if {@code format} or {@code array} is null
@@ -205,7 +205,7 @@ public record ClickCombination(long lowerMask, long upperMask) {
 
         ShortIterator finalClickIterator = ShortIterators.singleton(finalClick);
 
-        // Avoid unnecessary wrapping if the format is empty, since we can directly create the
+        // Avoid unnecessary wrapping if the array is empty, since we can directly create the
         // combination from the final click
         if (array.length == 0) {
             return fromFormatAndIterator(format, finalClickIterator);

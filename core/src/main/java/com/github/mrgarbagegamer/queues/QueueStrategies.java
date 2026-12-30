@@ -1,6 +1,6 @@
 package com.github.mrgarbagegamer.queues;
 
-import static com.github.mrgarbagegamer.internal.ValidationUtils.copyOfNonNullList;
+import static com.github.mrgarbagegamer.internal.ValidationUtils.immutableCopyOfNonNullList;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustBePositive;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustBeSet;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeEmpty;
@@ -31,6 +31,7 @@ import com.github.mrgarbagegamer.SolverState;
 import com.github.mrgarbagegamer.WorkBatch;
 import com.github.mrgarbagegamer.internal.ExcludeFromGeneratedCoverage;
 import com.github.mrgarbagegamer.queues.QueueSelector.BackoffStrategy;
+import com.google.common.collect.ImmutableList;
 
 /**
  * Utility container class providing factory methods and builders to configure and instantiate
@@ -70,8 +71,8 @@ public final class QueueStrategies {
     private QueueStrategies() { throw utilityClassError("QueueStrategies"); }
 
     private static abstract class AbstractQueueStrategy<G, M> implements QueueStrategy {
-        private final List<G> gtmQueues;
-        private final List<M> mtgQueues;
+        private final ImmutableList<G> gtmQueues;
+        private final ImmutableList<M> mtgQueues;
 
         private final QueueSelector<M> generatorPollSelector;
         private final QueueSelector<G> generatorOfferSelector;
@@ -107,8 +108,8 @@ public final class QueueStrategies {
 
         private static abstract class Builder<G, M, B extends Builder<G, M, B>> {
             // 1: Required parameters (enforced via constructor)
-            private final List<G> gtmQueues;
-            private final List<M> mtgQueues;
+            private final ImmutableList<G> gtmQueues;
+            private final ImmutableList<M> mtgQueues;
             private final SolverConfiguration config;
 
             // 2. Selectors (with overridable defaults from the asXyz() methods)
@@ -128,8 +129,8 @@ public final class QueueStrategies {
 
             Builder(List<? extends G> gtmQueues, List<? extends M> mtgQueues,
                     SolverConfiguration config, SolverState state) {
-                this.gtmQueues = copyOfNonNullList(gtmQueues, "gtmQueues");
-                this.mtgQueues = copyOfNonNullList(mtgQueues, "mtgQueues");
+                this.gtmQueues = immutableCopyOfNonNullList(gtmQueues, "gtmQueues");
+                this.mtgQueues = immutableCopyOfNonNullList(mtgQueues, "mtgQueues");
 
                 // Ensure that the queues are not empty:
                 mustNotBeEmpty(this.gtmQueues, "gtmQueues");

@@ -1,6 +1,6 @@
 package com.github.mrgarbagegamer.queues;
 
-import static com.github.mrgarbagegamer.internal.ValidationUtils.copyOfNonNullList;
+import static com.github.mrgarbagegamer.internal.ValidationUtils.immutableCopyOfNonNullList;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustBeSet;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeEmpty;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeNull;
@@ -10,6 +10,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 import com.github.mrgarbagegamer.SolverConfiguration;
+import com.google.common.collect.ImmutableList;
 
 class QueueValidationContext<G, M> {
     private final QueueGroup<G> gtmGroup;
@@ -79,8 +80,8 @@ class QueueValidationContext<G, M> {
     QueueGroup<M> mtgGroup() { return this.mtgGroup; }
 
     static class Builder<G, M> {
-        private final List<QueueWrapper<G>> gtmQueues;
-        private final List<QueueWrapper<M>> mtgQueues;
+        private final ImmutableList<QueueWrapper<G>> gtmQueues;
+        private final ImmutableList<QueueWrapper<M>> mtgQueues;
         private @Nullable QueueSelector<M> generatorPollSelector;
         private @Nullable QueueSelector<G> generatorOfferSelector;
         private @Nullable QueueSelector<G> monkeyPollSelector;
@@ -89,8 +90,8 @@ class QueueValidationContext<G, M> {
 
         private Builder(List<? extends QueueWrapper<G>> gtmQueues,
                 List<? extends QueueWrapper<M>> mtgQueues) {
-            this.gtmQueues = copyOfNonNullList(gtmQueues, "gtmQueues");
-            this.mtgQueues = copyOfNonNullList(mtgQueues, "mtgQueues");
+            this.gtmQueues = immutableCopyOfNonNullList(gtmQueues, "gtmQueues");
+            this.mtgQueues = immutableCopyOfNonNullList(mtgQueues, "mtgQueues");
 
             // Check for emptiness:
             mustNotBeEmpty(this.gtmQueues, "gtmQueues");

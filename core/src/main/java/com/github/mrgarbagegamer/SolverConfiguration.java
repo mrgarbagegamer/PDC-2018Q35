@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkState;
 import org.jspecify.annotations.Nullable;
 
 import com.google.common.base.MoreObjects;
+import com.google.errorprone.annotations.Immutable;
 
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntImmutableList;
@@ -18,6 +19,7 @@ import it.unimi.dsi.fastutil.longs.LongList;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 
 // TODO: Add class-level Javadoc
+@Immutable
 public final class SolverConfiguration {
     private final int numClicks;
     private final int numThreads;

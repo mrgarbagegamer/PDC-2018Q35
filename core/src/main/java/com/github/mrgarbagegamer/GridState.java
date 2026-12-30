@@ -6,12 +6,14 @@ import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeNull;
 import static com.google.common.base.Preconditions.checkArgument;
 
 import com.github.mrgarbagegamer.Grid.ValueFormat;
+import com.google.errorprone.annotations.Immutable;
 
 import it.unimi.dsi.fastutil.shorts.ShortArrayList;
 import it.unimi.dsi.fastutil.shorts.ShortImmutableList;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 
 // TODO: Javadoc
+@Immutable
 public record GridState(long lowerState, long upperState) {
 
     public GridState {

@@ -8,6 +8,8 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
+import com.google.common.collect.ImmutableList;
+
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.ints.IntLists;
 import it.unimi.dsi.fastutil.longs.LongList;
@@ -38,20 +40,23 @@ public final class ValidationUtils {
                 listName, index);
     }
 
-    // TODO: Consider using ImmutableList.copyOf() and returning an ImmutableList instead of
-    // List.copyOf().
-    public static <T> List<T> copyOfNonNullList(@Nullable List<? extends @Nullable T> list,
+    public static <T> ImmutableList<T> copyOfNonNullList(@Nullable List<? extends @Nullable T> list,
             String fieldName) {
+        // Fast-path: If the input is an ImmutableList<? extends T>, we can avoid a builder
+        // allocation and let ImmutableList.copyOf() handle the unchecked cast to ImmutableList<T>
+        if (list instanceof ImmutableList<? extends T> immutable)
+            return ImmutableList.copyOf(immutable);
+
         List<? extends @Nullable T> checkedList = mustNotBeNull(list, fieldName);
+
+        ImmutableList.Builder<T> builder = ImmutableList
+                .builderWithExpectedSize(checkedList.size());
+
         // Check for null list elements and throw a descriptive exception if any are found.
         for (int i = 0; i < checkedList.size(); i++)
-            mustNotContainNullElements(checkedList.get(i), fieldName, i);
+            builder.add(mustNotContainNullElements(checkedList.get(i), fieldName, i));
 
-        @SuppressWarnings("NullAway") // We've validated that the list doesn't contain null elements
-                                      // and List.copyOf() returns a list without nulls, so this is
-                                      // safe.
-        List<T> copiedList = List.copyOf(checkedList);
-        return copiedList;
+        return builder.build();
     }
 
     public static ShortList copyOfNonNullShortList(@Nullable List<? extends @Nullable Short> list,

@@ -10,6 +10,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 import com.github.mrgarbagegamer.SolverConfiguration;
+import com.google.common.collect.ImmutableList;
 
 class QueueValidationContext<G, M> {
     private final QueueGroup<G> gtmGroup;
@@ -79,8 +80,8 @@ class QueueValidationContext<G, M> {
     QueueGroup<M> mtgGroup() { return this.mtgGroup; }
 
     static class Builder<G, M> {
-        private final List<QueueWrapper<G>> gtmQueues;
-        private final List<QueueWrapper<M>> mtgQueues;
+        private final ImmutableList<QueueWrapper<G>> gtmQueues;
+        private final ImmutableList<QueueWrapper<M>> mtgQueues;
         private @Nullable QueueSelector<M> generatorPollSelector;
         private @Nullable QueueSelector<G> generatorOfferSelector;
         private @Nullable QueueSelector<G> monkeyPollSelector;

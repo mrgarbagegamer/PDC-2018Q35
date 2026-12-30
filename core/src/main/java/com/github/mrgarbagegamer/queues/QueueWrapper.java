@@ -1,18 +1,18 @@
 package com.github.mrgarbagegamer.queues;
 
-import static com.github.mrgarbagegamer.internal.ValidationUtils.copyOfNonNullList;
-import static java.util.stream.Collectors.toUnmodifiableList;
-
-import java.util.List;
+import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeNull;
+import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.github.mrgarbagegamer.WorkBatch;
+import com.google.common.collect.ImmutableList;
 
 interface QueueWrapper<Q> {
     Q unwrap();
 
-    static <Q> List<Q> unwrapList(List<? extends QueueWrapper<Q>> wrappers) {
-        return copyOfNonNullList(wrappers, "wrappers").stream().map(QueueWrapper::unwrap)
-                .collect(toUnmodifiableList());
+    static <Q> ImmutableList<Q> unwrapList(
+            ImmutableList<? extends QueueWrapper<? extends Q>> wrappers) {
+        return mustNotBeNull(wrappers, "wrappers").stream().map(QueueWrapper::unwrap)
+                .collect(toImmutableList());
     }
 
     boolean offer(WorkBatch batch);

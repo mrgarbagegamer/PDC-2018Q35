@@ -2,7 +2,7 @@ package com.github.mrgarbagegamer.queues;
 
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeNull;
 
-import java.util.List;
+import com.google.common.collect.ImmutableList;
 
 final class SelectorValidationTarget<Q> {
     private final QueueGroup<Q> group;
@@ -25,7 +25,7 @@ final class SelectorValidationTarget<Q> {
                 group.consumerCount());
     }
 
-    List<QueueWrapper<Q>> wrappedQueues() { return group.wrappedQueues(); }
+    ImmutableList<QueueWrapper<Q>> wrappedQueues() { return group.wrappedQueues(); }
 
     String listName() { return group.listName(); }
 

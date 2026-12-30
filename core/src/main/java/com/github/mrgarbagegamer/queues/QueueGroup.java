@@ -8,10 +8,11 @@ import java.util.List;
 
 import com.github.mrgarbagegamer.SolverConfiguration;
 import com.github.mrgarbagegamer.queues.QueueSelectors.SelectorValidator;
+import com.google.common.collect.ImmutableList;
 
 class QueueGroup<Q> {
     private final QueueDirection direction;
-    private final List<QueueWrapper<Q>> wrappedQueues;
+    private final ImmutableList<QueueWrapper<Q>> wrappedQueues;
     private final QueueSelector<Q> offerSelector;
     private final QueueSelector<Q> pollSelector;
 
@@ -96,9 +97,9 @@ class QueueGroup<Q> {
         return SelectorValidationTarget.newConsumerTarget(this);
     }
 
-    List<QueueWrapper<Q>> wrappedQueues() { return this.wrappedQueues; }
+    ImmutableList<QueueWrapper<Q>> wrappedQueues() { return this.wrappedQueues; }
 
-    List<Q> queues() { return QueueWrapper.unwrapList(this.wrappedQueues); }
+    ImmutableList<Q> queues() { return QueueWrapper.unwrapList(this.wrappedQueues); }
 
     QueueSelector<Q> pollSelector() { return this.pollSelector; }
 

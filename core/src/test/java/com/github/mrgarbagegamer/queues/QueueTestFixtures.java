@@ -5,13 +5,12 @@ import static com.github.mrgarbagegamer.internal.ValidationUtils.utilityClassErr
 import static com.github.mrgarbagegamer.queues.QueueUtils.newImmutableQueueList;
 import static java.util.Objects.checkIndex;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.BooleanSupplier;
 
 import com.github.mrgarbagegamer.WorkBatch;
 import com.github.mrgarbagegamer.queues.QueueWrapper.AccessMode;
 import com.github.mrgarbagegamer.queues.QueueWrapper.Boundedness;
+import com.google.common.collect.ImmutableList;
 
 public final class QueueTestFixtures {
 
@@ -114,7 +113,7 @@ public final class QueueTestFixtures {
 
         public MockQueueWrapper<Q> build() { return new MockQueueWrapper<>(this); }
 
-        public List<MockQueueWrapper<Q>> buildList(int listSize) {
+        public ImmutableList<MockQueueWrapper<Q>> buildList(int listSize) {
             return newImmutableQueueList(listSize, this::build);
         }
     }
@@ -130,8 +129,8 @@ public final class QueueTestFixtures {
      * @return a list of MockQueueWrappers where each queue is built from the provided template,
      *         resulting in a perfectly uniform list of valid queues
      */
-    public static <Q> List<MockQueueWrapper<Q>> createUniformList(MockQueueBuilder<Q> template,
-            int count) {
+    public static <Q> ImmutableList<MockQueueWrapper<Q>> createUniformList(
+            MockQueueBuilder<Q> template, int count) {
         return newImmutableQueueList(count, mustNotBeNull(template, "template")::build);
     }
 
@@ -150,34 +149,35 @@ public final class QueueTestFixtures {
      * @return a list of MockQueueWrappers where all queues are built from the template except for
      *         the one at {@code poisonIndex}, which is built from poison
      */
-    public static <Q> List<MockQueueWrapper<Q>> createListWithPoisonPill(
+    public static <Q> ImmutableList<MockQueueWrapper<Q>> createListWithPoisonPill(
             MockQueueBuilder<Q> template, MockQueueBuilder<Q> poison, int count, int poisonIndex) {
         mustNotBeNull(template, "template");
         mustNotBeNull(poison, "poison");
         checkIndex(poisonIndex, count);
 
-        List<MockQueueWrapper<Q>> list = new ArrayList<>(count);
+        ImmutableList.Builder<MockQueueWrapper<Q>> builder = ImmutableList
+                .builderWithExpectedSize(count);
         for (int i = 0; i < count; i++) {
             if (i == poisonIndex) {
-                list.add(poison.build());
+                builder.add(poison.build());
             } else {
-                list.add(template.build());
+                builder.add(template.build());
             }
         }
 
-        return List.copyOf(list);
+        return builder.build();
     }
 
     private static final QueueSelector<Object> DUMMY_SELECTOR = new QueueSelector<>() {
 
         @Override
-        public WorkBatch poll(int threadId, List<? extends Object> queues, BackoffStrategy backoff,
-                BooleanSupplier shouldContinue) {
+        public WorkBatch poll(int threadId, ImmutableList<? extends Object> queues,
+                BackoffStrategy backoff, BooleanSupplier shouldContinue) {
             return null;
         }
 
         @Override
-        public boolean offer(WorkBatch batch, int threadId, List<? extends Object> queues,
+        public boolean offer(WorkBatch batch, int threadId, ImmutableList<? extends Object> queues,
                 BackoffStrategy backoff, BooleanSupplier shouldContinue) {
             return false;
         }

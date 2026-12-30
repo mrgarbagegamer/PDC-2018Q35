@@ -14,6 +14,7 @@ import org.jctools.queues.MessagePassingQueue;
 
 import com.github.mrgarbagegamer.SolverState;
 import com.github.mrgarbagegamer.internal.ExcludeFromGeneratedCoverage;
+import com.google.common.collect.ImmutableList;
 
 final class ContinuationPredicates {
 
@@ -28,21 +29,22 @@ final class ContinuationPredicates {
         return () -> !state.solutionFound();
     }
 
+    // TODO: Consider swapping gtmQueues to take an ImmutableList<?> after updating callers.
     static BooleanSupplier forMonkey(SolverState state, List<?> gtmQueues) {
         mustNotBeNull(state, "state");
 
         // Copy the list:
-        final List<?> queuesCopy = copyOfNonNullList(gtmQueues, "gtmQueues");
+        final ImmutableList<?> queuesCopy = copyOfNonNullList(gtmQueues, "gtmQueues");
         mustNotBeEmpty(queuesCopy, "gtmQueues");
 
         // Determine what the list is a list of:
         if (areAllElementsOfType(queuesCopy, MessagePassingQueue.class)) {
             @SuppressWarnings("unchecked")
-            final var jctoolsQueues = (List<MessagePassingQueue<?>>) queuesCopy;
+            final var jctoolsQueues = (ImmutableList<? extends MessagePassingQueue<?>>) queuesCopy;
             return forMonkeyGenericList(state, jctoolsQueues, MessagePassingQueue::isEmpty);
         } else if (areAllElementsOfType(queuesCopy, BlockingQueue.class)) {
             @SuppressWarnings("unchecked")
-            final var blockingQueues = (List<BlockingQueue<?>>) queuesCopy;
+            final var blockingQueues = (ImmutableList<? extends BlockingQueue<?>>) queuesCopy;
             return forMonkeyGenericList(state, blockingQueues, BlockingQueue::isEmpty);
         } else {
             throw new IllegalArgumentException(
@@ -51,17 +53,16 @@ final class ContinuationPredicates {
     }
 
     private static boolean areAllElementsOfType(List<?> queues, Class<?> klass) {
-        return mustNotBeNull(queues, "queues").stream()
-                .allMatch(mustNotBeNull(klass, "klass")::isInstance);
+        mustNotBeNull(klass, "klass");
+        return queues.stream().allMatch(klass::isInstance);
     }
 
-    private static <Q> BooleanSupplier forMonkeyGenericList(SolverState state, List<Q> gtmQueues,
-            Predicate<? super Q> singleQueueEmpty) {
-        mustNotBeNull(state, "state");
+    private static <Q> BooleanSupplier forMonkeyGenericList(SolverState state,
+            ImmutableList<? extends Q> gtmQueues, Predicate<? super Q> singleQueueEmpty) {
         mustNotBeNull(singleQueueEmpty, "singleQueueEmpty");
 
         // We've already ensured that the list isn't empty at this point.
-        return switch (mustNotBeNull(gtmQueues, "gtmQueues").size()) {
+        return switch (gtmQueues.size()) {
             case 1 -> forMonkeyGenericSingle(state, gtmQueues.getFirst(), singleQueueEmpty);
             default -> monkeyCheck(state, createEmptyCheckForList(gtmQueues, singleQueueEmpty));
         };
@@ -69,18 +70,14 @@ final class ContinuationPredicates {
 
     private static <Q> BooleanSupplier forMonkeyGenericSingle(SolverState state, Q gtmQueue,
             Predicate<? super Q> singleQueueEmpty) {
-        mustNotBeNull(gtmQueue, "gtmQueue");
         mustNotBeNull(singleQueueEmpty, "singleQueueEmpty");
 
-        return monkeyCheck(mustNotBeNull(state, "state"), () -> singleQueueEmpty.test(gtmQueue));
+        return monkeyCheck(state, () -> singleQueueEmpty.test(gtmQueue));
     }
 
-    private static <Q> BooleanSupplier createEmptyCheckForList(List<Q> queues,
+    private static <Q> BooleanSupplier createEmptyCheckForList(ImmutableList<? extends Q> queues,
             Predicate<? super Q> singleQueueEmptyCheck) {
-        // Defensive copy to avoid concurrent modification issues during stream operations.
-        final List<Q> queueCopy = copyOfNonNullList(queues, "queues");
-
-        return () -> allQueuesEmpty(queueCopy, singleQueueEmptyCheck);
+        return () -> allQueuesEmpty(queues, singleQueueEmptyCheck);
     }
 
     private static BooleanSupplier monkeyCheck(SolverState state, BooleanSupplier emptyCheck) {
@@ -88,7 +85,8 @@ final class ContinuationPredicates {
                 && (!state.generationComplete() || !emptyCheck.getAsBoolean());
     }
 
-    private static <Q> boolean allQueuesEmpty(List<Q> queues, Predicate<? super Q> emptyCheck) {
+    private static <Q> boolean allQueuesEmpty(ImmutableList<? extends Q> queues,
+            Predicate<? super Q> emptyCheck) {
         for (Q queue : queues) {
             if (!emptyCheck.test(queue)) {
                 return false;

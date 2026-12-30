@@ -5,6 +5,8 @@ import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeNull;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 
+import org.jspecify.annotations.Nullable;
+
 import com.google.common.base.MoreObjects;
 
 import it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -107,13 +109,14 @@ public final class SolverConfiguration {
     IntList getEvenStartIndices() { return computeStartIndices(this.getEvenClickIndices()); }
 
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(@Nullable Object obj) {
         if (obj == this)
             return true;
         if (obj instanceof SolverConfiguration other)
             return this.numClicks == other.numClicks && this.numThreads == other.numThreads
                     && this.batchSize == other.batchSize && this.taskPoolSize == other.taskPoolSize
-                    && this.queueSize == other.queueSize && this.baseGridState.equals(other.baseGridState);
+                    && this.queueSize == other.queueSize
+                    && this.baseGridState.equals(other.baseGridState);
         return false;
     }
 

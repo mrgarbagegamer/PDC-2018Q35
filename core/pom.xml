@@ -266,6 +266,8 @@
                 <configuration>
                     <errorProneVersion>${errorprone.version}</errorProneVersion>
                     <nullAwayVersion>${nullAway.version}</nullAwayVersion>
+                    <jspecifyUnrecognizedAnnotationLocationSeverity>error</jspecifyUnrecognizedAnnotationLocationSeverity>
+                    <jspecifyExperimental>true</jspecifyExperimental>
                 </configuration>
                 <executions>
                     <execution>

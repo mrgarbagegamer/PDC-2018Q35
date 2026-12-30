@@ -12,6 +12,7 @@ import java.util.function.IntFunction;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.jspecify.annotations.Nullable;
 
 import com.github.mrgarbagegamer.queues.QueueStrategies.JCToolsQueueStrategy;
 import com.google.common.base.MoreObjects;
@@ -59,7 +60,7 @@ public final class SolverServices {
     InstantSource instantSource() { return this.instantSource; }
 
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(@Nullable Object obj) {
         if (obj == this)
             return true;
         if (obj instanceof SolverServices other)

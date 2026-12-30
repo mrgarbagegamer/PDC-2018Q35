@@ -38,12 +38,20 @@ public final class ValidationUtils {
                 listName, index);
     }
 
+    // TODO: Consider using ImmutableList.copyOf() and returning an ImmutableList instead of
+    // List.copyOf().
     public static <T> List<T> copyOfNonNullList(@Nullable List<? extends @Nullable T> list,
             String fieldName) {
         List<? extends @Nullable T> checkedList = mustNotBeNull(list, fieldName);
+        // Check for null list elements and throw a descriptive exception if any are found.
         for (int i = 0; i < checkedList.size(); i++)
             mustNotContainNullElements(checkedList.get(i), fieldName, i);
-        return List.copyOf(checkedList);
+
+        @SuppressWarnings("NullAway") // We've validated that the list doesn't contain null elements
+                                      // and List.copyOf() returns a list without nulls, so this is
+                                      // safe.
+        List<T> copiedList = List.copyOf(checkedList);
+        return copiedList;
     }
 
     public static ShortList copyOfNonNullShortList(@Nullable List<? extends @Nullable Short> list,

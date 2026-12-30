@@ -8,6 +8,8 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
+import com.google.common.collect.ImmutableList;
+
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.ints.IntLists;
 import it.unimi.dsi.fastutil.longs.LongList;
@@ -38,8 +40,7 @@ public final class ValidationUtils {
                 listName, index);
     }
 
-    // TODO: Consider using ImmutableList.copyOf() and returning an ImmutableList instead of
-    // List.copyOf().
+    // TODO: Remove this method and rename immutableCopyOfNonNullList() to copyOfNonNullList()
     public static <T> List<T> copyOfNonNullList(@Nullable List<? extends @Nullable T> list,
             String fieldName) {
         List<? extends @Nullable T> checkedList = mustNotBeNull(list, fieldName);
@@ -52,6 +53,26 @@ public final class ValidationUtils {
                                       // safe.
         List<T> copiedList = List.copyOf(checkedList);
         return copiedList;
+    }
+
+    // TODO: Update callers to use this method instead of copyOfNonNullList()
+    public static <T> ImmutableList<T> immutableCopyOfNonNullList(
+            @Nullable List<? extends @Nullable T> list, String fieldName) {
+        // Fast-path: If the input is an ImmutableList<? extends T>, we can avoid a builder
+        // allocation and let ImmutableList.copyOf() handle the unchecked cast to ImmutableList<T>
+        if (list instanceof ImmutableList<? extends T> immutable)
+            return ImmutableList.copyOf(immutable);
+
+        List<? extends @Nullable T> checkedList = mustNotBeNull(list, fieldName);
+
+        ImmutableList.Builder<T> builder = ImmutableList
+                .builderWithExpectedSize(checkedList.size());
+
+        // Check for null list elements and throw a descriptive exception if any are found.
+        for (int i = 0; i < checkedList.size(); i++)
+            builder.add(mustNotContainNullElements(checkedList.get(i), fieldName, i));
+
+        return builder.build();
     }
 
     public static ShortList copyOfNonNullShortList(@Nullable List<? extends @Nullable Short> list,

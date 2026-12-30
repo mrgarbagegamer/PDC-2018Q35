@@ -1,6 +1,6 @@
 package com.github.mrgarbagegamer.queues;
 
-import static com.github.mrgarbagegamer.internal.ValidationUtils.copyOfNonNullList;
+import static com.github.mrgarbagegamer.internal.ValidationUtils.immutableCopyOfNonNullList;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustBePositive;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeNull;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.utilityClassError;
@@ -11,7 +11,7 @@ import static com.github.mrgarbagegamer.queues.QueueWrapper.AccessMode.SPSC;
 import static com.github.mrgarbagegamer.queues.QueueWrapper.Boundedness.BOUNDED;
 import static com.github.mrgarbagegamer.queues.QueueWrapper.Boundedness.UNBOUNDED;
 import static com.google.common.base.Preconditions.checkArgument;
-import static java.util.stream.Collectors.toUnmodifiableList;
+import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
@@ -23,6 +23,7 @@ import com.conversantmedia.util.concurrent.ConcurrentQueue;
 import com.conversantmedia.util.concurrent.PushPullBlockingQueue;
 import com.github.mrgarbagegamer.WorkBatch;
 import com.github.mrgarbagegamer.internal.ExcludeFromGeneratedCoverage;
+import com.google.common.collect.ImmutableList;
 
 final class QueueWrappers {
 
@@ -50,10 +51,10 @@ final class QueueWrappers {
         public final Boundedness boundedness() { return boundedness; }
     }
 
-    private static <Q> List<QueueWrapper<Q>> wrapListHelper(List<? extends Q> delegates,
+    private static <Q> ImmutableList<QueueWrapper<Q>> wrapListHelper(List<? extends Q> delegates,
             Function<? super Q, ? extends QueueWrapper<Q>> wrapperFactory) {
-        final List<Q> nonNullDelegates = copyOfNonNullList(delegates, "delegates");
-        return nonNullDelegates.stream().map(wrapperFactory).collect(toUnmodifiableList());
+        return immutableCopyOfNonNullList(delegates, "delegates").stream().map(wrapperFactory)
+                .collect(toImmutableList());
     }
 
     private static final class BlockingQueueWrappers {
@@ -198,12 +199,12 @@ final class QueueWrappers {
         return JCToolsWrappers.wrap(delegate);
     }
 
-    static <Q extends BlockingQueue<WorkBatch>> List<QueueWrapper<Q>> wrapBlockingQueueList(
+    static <Q extends BlockingQueue<WorkBatch>> ImmutableList<QueueWrapper<Q>> wrapBlockingQueueList(
             List<? extends Q> delegates) {
         return wrapListHelper(delegates, QueueWrappers::wrapBlockingQueue);
     }
 
-    static <Q extends MessagePassingQueue<WorkBatch>> List<QueueWrapper<Q>> wrapJCToolsQueueList(
+    static <Q extends MessagePassingQueue<WorkBatch>> ImmutableList<QueueWrapper<Q>> wrapJCToolsQueueList(
             List<? extends Q> delegates) {
         return wrapListHelper(delegates, QueueWrappers::wrapJCToolsQueue);
     }

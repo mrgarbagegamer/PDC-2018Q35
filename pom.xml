@@ -15,26 +15,27 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>26</maven.compiler.release>
-        <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
-        <maven-surefire-plugin.version>3.5.5</maven-surefire-plugin.version>
-        <exec-maven-plugin.version>3.6.2</exec-maven-plugin.version>
-        <junit.version>6.0.3</junit.version>
+        <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+        <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
+        <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
+        <junit.version>6.1.3</junit.version>
         <assertj.version>3.27.7</assertj.version>
-        <log4j.version>2.25.2</log4j.version>
-        <mockito.version>5.23.0</mockito.version>
-        <fastutil.version>8.5.16</fastutil.version>
-        <jctools.version>4.0.5</jctools.version>
+        <log4j.version>2.26.1</log4j.version>
+        <mockito.version>5.25.0</mockito.version>
+        <fastutil.version>8.5.19</fastutil.version>
+        <jctools.version>4.0.7</jctools.version>
         <conversantmedia-disruptor.version>1.2.21</conversantmedia-disruptor.version>
-        <guava.version>33.6.0-jre</guava.version>
-        <errorprone.version>2.50.0</errorprone.version>
-        <nullAway.version>0.13.7</nullAway.version>
-        <jspecify.version>1.0.0</jspecify.version>
-        <maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
+        <guava.version>33.8.0-jre</guava.version>
+        <errorprone.version>2.54.0</errorprone.version>
+        <nullAway.version>0.14.4</nullAway.version>
+        <jspecify.version>1.0.1</jspecify.version>
+        <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
         <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
         <jmh.version>1.37</jmh.version>
         <maven-shade-plugin.version>3.6.2</maven-shade-plugin.version>
-        <jacoco.version>0.8.15</jacoco.version>
-        <nullability-maven-plugin.version>0.4.2</nullability-maven-plugin.version>
+        <jacoco.version>0.8.16</jacoco.version>
+        <nullability-maven-plugin.version>0.6.0</nullability-maven-plugin.version>
+        <versions-maven-plugin.version>2.26.0</versions-maven-plugin.version>
 
         <!-- Default execution arguments -->
         <clicks>17</clicks>
@@ -90,6 +91,34 @@
                 <configuration>
                     <skip>true</skip>
                     <executable>java</executable>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>versions-maven-plugin</artifactId>
+                <version>${versions-maven-plugin.version}</version>
+                <configuration> <!-- Associate the dependencies set by the nullability plugin with
+                    their properties -->
+                    <properties>
+                        <property>
+                            <name>errorprone.version</name>
+                            <dependencies>
+                                <dependency>
+                                    <groupId>com.google.errorprone</groupId>
+                                    <artifactId>error_prone_core</artifactId>
+                                </dependency>
+                            </dependencies>
+                        </property>
+                        <property>
+                            <name>nullAway.version</name>
+                            <dependencies>
+                                <dependency>
+                                    <groupId>com.uber.nullaway</groupId>
+                                    <artifactId>nullaway</artifactId>
+                                </dependency>
+                            </dependencies>
+                        </property>
+                    </properties>
                 </configuration>
             </plugin>
         </plugins>

@@ -1,6 +1,6 @@
 package com.github.mrgarbagegamer.queues;
 
-import static com.github.mrgarbagegamer.internal.ValidationUtils.immutableCopyOfNonNullList;
+import static com.github.mrgarbagegamer.internal.ValidationUtils.copyOfNonNullList;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustBeSet;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeEmpty;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeNull;
@@ -90,8 +90,8 @@ class QueueValidationContext<G, M> {
 
         private Builder(List<? extends QueueWrapper<G>> gtmQueues,
                 List<? extends QueueWrapper<M>> mtgQueues) {
-            this.gtmQueues = immutableCopyOfNonNullList(gtmQueues, "gtmQueues");
-            this.mtgQueues = immutableCopyOfNonNullList(mtgQueues, "mtgQueues");
+            this.gtmQueues = copyOfNonNullList(gtmQueues, "gtmQueues");
+            this.mtgQueues = copyOfNonNullList(mtgQueues, "mtgQueues");
 
             // Check for emptiness:
             mustNotBeEmpty(this.gtmQueues, "gtmQueues");

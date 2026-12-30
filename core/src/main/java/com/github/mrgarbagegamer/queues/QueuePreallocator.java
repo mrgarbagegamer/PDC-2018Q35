@@ -1,6 +1,6 @@
 package com.github.mrgarbagegamer.queues;
 
-import static com.github.mrgarbagegamer.internal.ValidationUtils.immutableCopyOfNonNullList;
+import static com.github.mrgarbagegamer.internal.ValidationUtils.copyOfNonNullList;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustBePositive;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeEmpty;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeNull;
@@ -22,7 +22,7 @@ final class QueuePreallocator {
 
     static void preallocate(List<? extends QueueWrapper<?>> mtgQueues,
             SolverConfiguration solverConfig, int batchesPerQueue) {
-        final ImmutableList<QueueWrapper<?>> nonNullQueues = immutableCopyOfNonNullList(mtgQueues,
+        final ImmutableList<QueueWrapper<?>> nonNullQueues = copyOfNonNullList(mtgQueues,
                 "mtgQueues");
         mustNotBeEmpty(nonNullQueues, "mtgQueues");
         mustNotBeNull(solverConfig, "solverConfig");

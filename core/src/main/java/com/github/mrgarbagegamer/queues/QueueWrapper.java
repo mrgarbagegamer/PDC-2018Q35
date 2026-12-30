@@ -1,6 +1,6 @@
 package com.github.mrgarbagegamer.queues;
 
-import static com.github.mrgarbagegamer.internal.ValidationUtils.immutableCopyOfNonNullList;
+import static com.github.mrgarbagegamer.internal.ValidationUtils.copyOfNonNullList;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import java.util.List;
@@ -14,7 +14,7 @@ interface QueueWrapper<Q> {
     // TODO: Change wrappers to be an ImmutableList<? extends QueueWrapper<? extends Q>> and replace
     // the defensive copy with a simple null-check after updating QueueGroup.
     static <Q> ImmutableList<Q> unwrapList(List<? extends QueueWrapper<? extends Q>> wrappers) {
-        return immutableCopyOfNonNullList(wrappers, "wrappers").stream().map(QueueWrapper::unwrap)
+        return copyOfNonNullList(wrappers, "wrappers").stream().map(QueueWrapper::unwrap)
                 .collect(toImmutableList());
     }
 

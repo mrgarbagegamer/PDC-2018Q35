@@ -1,6 +1,6 @@
 package com.github.mrgarbagegamer.queues;
 
-import static com.github.mrgarbagegamer.internal.ValidationUtils.immutableCopyOfNonNullList;
+import static com.github.mrgarbagegamer.internal.ValidationUtils.copyOfNonNullList;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeEmpty;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeNull;
 
@@ -23,7 +23,7 @@ class QueueGroup<Q> {
             QueueSelector<? super Q> offerSelector, QueueSelector<? super Q> pollSelector,
             SolverConfiguration solverConfig) {
         this.direction = mustNotBeNull(direction, "direction");
-        this.wrappedQueues = immutableCopyOfNonNullList(wrappedQueues, "wrappedQueues");
+        this.wrappedQueues = copyOfNonNullList(wrappedQueues, "wrappedQueues");
         this.offerSelector = mustNotBeNull(offerSelector, "offerSelector").asType();
         this.pollSelector = mustNotBeNull(pollSelector, "pollSelector").asType();
 

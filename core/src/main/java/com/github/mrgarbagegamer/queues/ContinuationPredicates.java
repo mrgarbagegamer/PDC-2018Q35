@@ -1,6 +1,6 @@
 package com.github.mrgarbagegamer.queues;
 
-import static com.github.mrgarbagegamer.internal.ValidationUtils.immutableCopyOfNonNullList;
+import static com.github.mrgarbagegamer.internal.ValidationUtils.copyOfNonNullList;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeEmpty;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeNull;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.utilityClassError;
@@ -34,7 +34,7 @@ final class ContinuationPredicates {
         mustNotBeNull(state, "state");
 
         // Copy the list:
-        final ImmutableList<?> queuesCopy = immutableCopyOfNonNullList(gtmQueues, "gtmQueues");
+        final ImmutableList<?> queuesCopy = copyOfNonNullList(gtmQueues, "gtmQueues");
         mustNotBeEmpty(queuesCopy, "gtmQueues");
 
         // Determine what the list is a list of:

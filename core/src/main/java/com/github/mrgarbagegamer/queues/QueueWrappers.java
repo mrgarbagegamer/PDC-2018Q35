@@ -1,6 +1,6 @@
 package com.github.mrgarbagegamer.queues;
 
-import static com.github.mrgarbagegamer.internal.ValidationUtils.immutableCopyOfNonNullList;
+import static com.github.mrgarbagegamer.internal.ValidationUtils.copyOfNonNullList;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustBePositive;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeNull;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.utilityClassError;
@@ -53,7 +53,7 @@ final class QueueWrappers {
 
     private static <Q> ImmutableList<QueueWrapper<Q>> wrapListHelper(List<? extends Q> delegates,
             Function<? super Q, ? extends QueueWrapper<Q>> wrapperFactory) {
-        return immutableCopyOfNonNullList(delegates, "delegates").stream().map(wrapperFactory)
+        return copyOfNonNullList(delegates, "delegates").stream().map(wrapperFactory)
                 .collect(toImmutableList());
     }
 

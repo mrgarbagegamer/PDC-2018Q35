@@ -1,6 +1,6 @@
 package com.github.mrgarbagegamer.queues;
 
-import static com.github.mrgarbagegamer.internal.ValidationUtils.immutableCopyOfNonNullList;
+import static com.github.mrgarbagegamer.internal.ValidationUtils.copyOfNonNullList;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustBePositive;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustBeSet;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeEmpty;
@@ -129,8 +129,8 @@ public final class QueueStrategies {
 
             Builder(List<? extends G> gtmQueues, List<? extends M> mtgQueues,
                     SolverConfiguration config, SolverState state) {
-                this.gtmQueues = immutableCopyOfNonNullList(gtmQueues, "gtmQueues");
-                this.mtgQueues = immutableCopyOfNonNullList(mtgQueues, "mtgQueues");
+                this.gtmQueues = copyOfNonNullList(gtmQueues, "gtmQueues");
+                this.mtgQueues = copyOfNonNullList(mtgQueues, "mtgQueues");
 
                 // Ensure that the queues are not empty:
                 mustNotBeEmpty(this.gtmQueues, "gtmQueues");

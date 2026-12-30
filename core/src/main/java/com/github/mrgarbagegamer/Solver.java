@@ -1,6 +1,7 @@
 package com.github.mrgarbagegamer;
 
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.time.Duration;
 import java.util.concurrent.ForkJoinPool;
@@ -154,22 +155,26 @@ public class Solver {
                     Unbox.box(this.config.numClicks()));
             this.logger.info(elapsedFormatted);
         } else {
-            final short[] winningCombination = this.solverState.getWinningCombination()
+            final ClickCombination solution = this.solverState.getSolution()
                     .orElseThrow(() -> new IllegalStateException(
-                            "Solver marked as complete but recorded no winning combination"));
+                            "Solver marked as complete but recorded no solution"));
+
+            checkState(solution.size() == this.config.numClicks(),
+                    "Solution size (%s) does not match expected number of clicks (%s)",
+                    solution.size(), this.config.numClicks());
+
             final Thread winningThread = this.solverState.getWinningThread()
                     .orElseThrow(() -> new IllegalStateException(
                             "Solver marked as complete but recorded no winning thread"));
 
             // Display results as a click combination
-            this.logger.info("{} - Found the solution as the following click combination: {}",
-                    winningThread.getName(),
-                    new CombinationMessage(winningCombination.clone(), Grid.ValueFormat.INDEX));
+            this.logger.info("{} - Found the solution: {}", winningThread.getName(),
+                    solution.toFormattedString(Grid.ValueFormat.PACKED));
             this.logger.info("{} - {}", winningThread.getName(), elapsedFormatted);
 
             // Verify solution
             final Grid puzzleGrid = Grid.withInitial(this.config.baseGridState());
-            puzzleGrid.click(winningCombination);
+            puzzleGrid.click(solution);
             logGrid(puzzleGrid, this.logger);
         }
 

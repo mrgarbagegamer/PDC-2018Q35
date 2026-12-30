@@ -3,7 +3,6 @@ package com.github.mrgarbagegamer.queues;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeNull;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.utilityClassError;
 
-import java.util.List;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
@@ -28,13 +27,13 @@ final class QueueSelectors {
 
     private interface BaseSelector<Q> extends QueueSelector<Q> {
         @Nullable
-        WorkBatch tryPoll(int threadId, List<? extends Q> queues) throws InterruptedException;
+        WorkBatch tryPoll(int threadId, ImmutableList<? extends Q> queues) throws InterruptedException;
 
-        boolean tryOffer(WorkBatch batch, int threadId, List<? extends Q> queues)
+        boolean tryOffer(WorkBatch batch, int threadId, ImmutableList<? extends Q> queues)
                 throws InterruptedException;
 
         @Override
-        default @Nullable WorkBatch poll(int threadId, List<? extends Q> queues,
+        default @Nullable WorkBatch poll(int threadId, ImmutableList<? extends Q> queues,
                 BackoffStrategy backoff, BooleanSupplier shouldContinue) {
             mustNotBeNull(queues, "queues");
             mustNotBeNull(backoff, "backoff");
@@ -58,7 +57,7 @@ final class QueueSelectors {
         }
 
         @Override
-        default boolean offer(WorkBatch batch, int threadId, List<? extends Q> queues,
+        default boolean offer(WorkBatch batch, int threadId, ImmutableList<? extends Q> queues,
                 BackoffStrategy backoff, BooleanSupplier shouldContinue) {
             mustNotBeNull(queues, "queues");
             mustNotBeNull(backoff, "backoff");
@@ -115,7 +114,7 @@ final class QueueSelectors {
         RANDOM_SEQUENTIAL(SelectorRules.SEQUENTIAL) {
             @Override
             public @Nullable WorkBatch tryPoll(int threadId,
-                    List<? extends MessagePassingQueue<WorkBatch>> queues) {
+                    ImmutableList<? extends MessagePassingQueue<WorkBatch>> queues) {
                 final int start = ThreadLocalRandom.current().nextInt(queues.size());
                 for (int i = 0; i < queues.size(); i++) {
                     final WorkBatch batch = queues.get((start + i) % queues.size()).relaxedPoll();
@@ -127,7 +126,7 @@ final class QueueSelectors {
 
             @Override
             public boolean tryOffer(WorkBatch batch, int threadId,
-                    List<? extends MessagePassingQueue<WorkBatch>> queues) {
+                    ImmutableList<? extends MessagePassingQueue<WorkBatch>> queues) {
                 final int start = ThreadLocalRandom.current().nextInt(queues.size());
                 for (int i = 0; i < queues.size(); i++) {
                     if (queues.get((start + i) % queues.size()).relaxedOffer(batch))
@@ -140,7 +139,7 @@ final class QueueSelectors {
         LINEAR_SEQUENTIAL(SelectorRules.SEQUENTIAL) {
             @Override
             public @Nullable WorkBatch tryPoll(int threadId,
-                    List<? extends MessagePassingQueue<WorkBatch>> queues) {
+                    ImmutableList<? extends MessagePassingQueue<WorkBatch>> queues) {
                 for (int i = 0; i < queues.size(); i++) {
                     final WorkBatch batch = queues.get(i).relaxedPoll();
                     if (batch != null)
@@ -151,7 +150,7 @@ final class QueueSelectors {
 
             @Override
             public boolean tryOffer(WorkBatch batch, int threadId,
-                    List<? extends MessagePassingQueue<WorkBatch>> queues) {
+                    ImmutableList<? extends MessagePassingQueue<WorkBatch>> queues) {
                 for (int i = 0; i < queues.size(); i++) {
                     if (queues.get(i).relaxedOffer(batch))
                         return true;
@@ -163,7 +162,7 @@ final class QueueSelectors {
         BIASED_SEQUENTIAL(SelectorRules.SEQUENTIAL, SelectorRules.COUNT_EQUALS_SIZE) {
             @Override
             public @Nullable WorkBatch tryPoll(int threadId,
-                    List<? extends MessagePassingQueue<WorkBatch>> queues) {
+                    ImmutableList<? extends MessagePassingQueue<WorkBatch>> queues) {
                 // Preferred queue first
                 final WorkBatch preferredBatch = queues.get(threadId).relaxedPoll();
                 if (preferredBatch != null)
@@ -181,7 +180,7 @@ final class QueueSelectors {
 
             @Override
             public boolean tryOffer(WorkBatch batch, int threadId,
-                    List<? extends MessagePassingQueue<WorkBatch>> queues) {
+                    ImmutableList<? extends MessagePassingQueue<WorkBatch>> queues) {
                 // Preferred queue first
                 if (queues.get(threadId).relaxedOffer(batch))
                     return true;
@@ -199,13 +198,13 @@ final class QueueSelectors {
         PREFERRED(SelectorRules.COUNT_EQUALS_SIZE) {
             @Override
             public @Nullable WorkBatch tryPoll(int threadId,
-                    List<? extends MessagePassingQueue<WorkBatch>> queues) {
+                    ImmutableList<? extends MessagePassingQueue<WorkBatch>> queues) {
                 return queues.get(threadId).relaxedPoll();
             }
 
             @Override
             public boolean tryOffer(WorkBatch batch, int threadId,
-                    List<? extends MessagePassingQueue<WorkBatch>> queues) {
+                    ImmutableList<? extends MessagePassingQueue<WorkBatch>> queues) {
                 return queues.get(threadId).relaxedOffer(batch);
             }
         },
@@ -213,14 +212,14 @@ final class QueueSelectors {
         EXCLUSIVE(SelectorRules.EXCLUSIVE) {
             @Override
             public @Nullable WorkBatch tryPoll(int threadId,
-                    List<? extends MessagePassingQueue<WorkBatch>> queues)
+                    ImmutableList<? extends MessagePassingQueue<WorkBatch>> queues)
                     throws InterruptedException {
                 return PREFERRED.tryPoll(0, queues);
             }
 
             @Override
             public boolean tryOffer(WorkBatch batch, int threadId,
-                    List<? extends MessagePassingQueue<WorkBatch>> queues)
+                    ImmutableList<? extends MessagePassingQueue<WorkBatch>> queues)
                     throws InterruptedException {
                 return PREFERRED.tryOffer(batch, 0, queues);
             }
@@ -244,13 +243,13 @@ final class QueueSelectors {
         PREFERRED(SelectorRules.COUNT_EQUALS_SIZE) {
             @Override
             public @Nullable WorkBatch tryPoll(int threadId,
-                    List<? extends BlockingQueue<WorkBatch>> queues) throws InterruptedException {
+                    ImmutableList<? extends BlockingQueue<WorkBatch>> queues) throws InterruptedException {
                 return queues.get(threadId).poll(100, TimeUnit.MILLISECONDS);
             }
 
             @Override
             public boolean tryOffer(WorkBatch batch, int threadId,
-                    List<? extends BlockingQueue<WorkBatch>> queues) throws InterruptedException {
+                    ImmutableList<? extends BlockingQueue<WorkBatch>> queues) throws InterruptedException {
                 return queues.get(threadId).offer(batch, 100, TimeUnit.MILLISECONDS);
             }
         },
@@ -258,13 +257,13 @@ final class QueueSelectors {
         EXCLUSIVE(SelectorRules.EXCLUSIVE) {
             @Override
             public @Nullable WorkBatch tryPoll(int threadId,
-                    List<? extends BlockingQueue<WorkBatch>> queues) throws InterruptedException {
+                    ImmutableList<? extends BlockingQueue<WorkBatch>> queues) throws InterruptedException {
                 return PREFERRED.tryPoll(0, queues);
             }
 
             @Override
             public boolean tryOffer(WorkBatch batch, int threadId,
-                    List<? extends BlockingQueue<WorkBatch>> queues) throws InterruptedException {
+                    ImmutableList<? extends BlockingQueue<WorkBatch>> queues) throws InterruptedException {
                 return PREFERRED.tryOffer(batch, 0, queues);
             }
         };

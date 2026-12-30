@@ -30,6 +30,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import com.github.mrgarbagegamer.SolverConfiguration;
 import com.github.mrgarbagegamer.WorkBatch;
 import com.github.mrgarbagegamer.queues.QueueSelector.BackoffStrategy;
+import com.google.common.collect.ImmutableList;
 
 class QueueSelectorsTest {
 
@@ -84,7 +85,7 @@ class QueueSelectorsTest {
     @Nested
     class JCToolsSelectorTests {
 
-        private static List<MpmcArrayQueue<WorkBatch>> jctoolsQueues(int count) {
+        private static ImmutableList<MpmcArrayQueue<WorkBatch>> jctoolsQueues(int count) {
             return newBoundedImmutableQueueList(count, DEFAULT_QUEUE_CAPACITY, MpmcArrayQueue::new);
         }
 
@@ -119,7 +120,7 @@ class QueueSelectorsTest {
             @MethodSource("jctoolsSelectors")
             void givenNullQueues_whenPoll_thenThrowNPE(
                     QueueSelector<MessagePassingQueue<WorkBatch>> selector) {
-                List<MpmcArrayQueue<WorkBatch>> queues = null;
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = null;
 
                 assertThatNullPointerException()
                         .isThrownBy(() -> selector.poll(0, queues, noOp(), () -> true))
@@ -130,7 +131,7 @@ class QueueSelectorsTest {
             @MethodSource("jctoolsSelectors")
             void givenNullQueues_whenOffer_thenThrowNPE(
                     QueueSelector<MessagePassingQueue<WorkBatch>> selector) {
-                List<MpmcArrayQueue<WorkBatch>> queues = null;
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = null;
 
                 WorkBatch batch = createBatch();
                 assertThatNullPointerException()
@@ -142,7 +143,7 @@ class QueueSelectorsTest {
             @MethodSource("jctoolsSelectors")
             void givenNullBackoff_whenPoll_thenThrowNPE(
                     QueueSelector<MessagePassingQueue<WorkBatch>> selector) {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
 
                 assertThatNullPointerException()
                         .isThrownBy(() -> selector.poll(0, queues, null, () -> true))
@@ -153,7 +154,7 @@ class QueueSelectorsTest {
             @MethodSource("jctoolsSelectors")
             void givenNullBackoff_whenOffer_thenThrowNPE(
                     QueueSelector<MessagePassingQueue<WorkBatch>> selector) {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
 
                 WorkBatch batch = createBatch();
                 assertThatNullPointerException()
@@ -165,7 +166,7 @@ class QueueSelectorsTest {
             @MethodSource("jctoolsSelectors")
             void givenNullSupplier_whenPoll_thenThrowNPE(
                     QueueSelector<MessagePassingQueue<WorkBatch>> selector) {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
 
                 assertThatNullPointerException()
                         .isThrownBy(() -> selector.poll(0, queues, noOp(), null))
@@ -176,7 +177,7 @@ class QueueSelectorsTest {
             @MethodSource("jctoolsSelectors")
             void givenNullSupplier_whenOffer_thenThrowNPE(
                     QueueSelector<MessagePassingQueue<WorkBatch>> selector) {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
 
                 WorkBatch batch = createBatch();
                 assertThatNullPointerException()
@@ -188,7 +189,7 @@ class QueueSelectorsTest {
             @MethodSource("jctoolsSelectors")
             void givenFalseSupplier_whenPoll_thenReturnNull(
                     QueueSelector<MessagePassingQueue<WorkBatch>> selector) {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
                 addTo(queues.getFirst());
 
                 WorkBatch result = selector.poll(0, queues, noOp(), () -> false);
@@ -203,7 +204,7 @@ class QueueSelectorsTest {
             @MethodSource("jctoolsSelectors")
             void givenFalseSupplier_whenOffer_thenReturnFalse(
                     QueueSelector<MessagePassingQueue<WorkBatch>> selector) {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
 
                 WorkBatch batch = createBatch();
                 boolean result = selector.offer(batch, 0, queues, noOp(), () -> false);
@@ -219,7 +220,7 @@ class QueueSelectorsTest {
             @MethodSource("jctoolsSelectors")
             void givenAlreadyInterruptedThread_whenPoll_thenReturnNullAndKeepInterrupted(
                     QueueSelector<MessagePassingQueue<WorkBatch>> selector) {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
                 addTo(queues.getFirst());
 
                 Thread.currentThread().interrupt();
@@ -237,7 +238,7 @@ class QueueSelectorsTest {
             @MethodSource("jctoolsSelectors")
             void givenAlreadyInterruptedThread_whenOffer_thenReturnFalseAndKeepInterrupted(
                     QueueSelector<MessagePassingQueue<WorkBatch>> selector) {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
 
                 Thread.currentThread().interrupt();
                 WorkBatch batch = createBatch();
@@ -256,7 +257,7 @@ class QueueSelectorsTest {
             @MethodSource("jctoolsSelectors")
             void givenInterruptedBackoff_whenPoll_thenReturnNullAndInterrupt(
                     QueueSelector<MessagePassingQueue<WorkBatch>> selector) {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
 
                 WorkBatch result = selector.poll(0, queues, interruptingBackoff(),
                         oneShotSupplier());
@@ -272,7 +273,7 @@ class QueueSelectorsTest {
             @MethodSource("jctoolsSelectors")
             void givenInterruptedBackoff_whenOffer_thenReturnFalseAndInterrupt(
                     QueueSelector<MessagePassingQueue<WorkBatch>> selector) {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
                 fillAll(queues);
 
                 boolean result = selector.offer(createBatch(), 0, queues, interruptingBackoff(),
@@ -302,7 +303,7 @@ class QueueSelectorsTest {
             @MethodSource("sequentialJCToolsSelectors")
             void givenAllQueuesEmpty_whenPoll_thenBackoff(
                     QueueSelector<MessagePassingQueue<WorkBatch>> selector) {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
 
                 WorkBatch result = selector.poll(0, queues, trackingBackoff, oneShotSupplier());
 
@@ -316,7 +317,7 @@ class QueueSelectorsTest {
             @MethodSource("sequentialJCToolsSelectors")
             void givenAllQueuesFull_whenOffer_thenBackoff(
                     QueueSelector<MessagePassingQueue<WorkBatch>> selector) {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
                 fillAll(queues);
 
                 boolean result = selector.offer(createBatch(), 0, queues, trackingBackoff,
@@ -336,7 +337,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenOneNonEmptyQueue_whenPoll_thenReturnBatchAndEmptyQueue() {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
                 WorkBatch batch = createBatch();
                 queues.getLast().add(batch);
 
@@ -350,7 +351,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenOneQueueWithSpace_whenOffer_thenOfferToThatQueue() {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
                 fill(queues.getFirst());
                 addTo(queues.getLast()); // Just one.
 
@@ -372,7 +373,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenMultipleNonEmptyQueues_whenPoll_thenAlwaysPollFromLowestIndexFirst() {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
                 WorkBatch batch = createBatch();
                 queues.getFirst().add(batch);
                 addTo(queues.getLast());
@@ -388,7 +389,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenMultipleQueuesWithSpace_whenOffer_thenAlwaysOfferToLowestIndexFirst() {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
 
                 WorkBatch batch = createBatch();
                 boolean offered = selector.offer(batch, 0, queues, noOp(), () -> true);
@@ -408,7 +409,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenPreferredQueueNonEmpty_whenPoll_thenPollFromPreferred() {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(3);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(3);
                 WorkBatch batch = createBatch();
                 queues.get(1).add(batch);
                 addTo(queues.getLast());
@@ -424,7 +425,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenPreferredQueueEmptyButNextNonEmpty_whenPoll_thenPollFromNext() {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(3);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(3);
                 WorkBatch batch = createBatch();
                 queues.getLast().add(batch);
 
@@ -438,7 +439,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenPreferredQueueEmptyAndNextEmptyButWraparoundNonEmpty_whenPoll_thenPollFromWraparound() {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(3);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(3);
                 WorkBatch batch = createBatch();
                 queues.getFirst().add(batch);
 
@@ -452,7 +453,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenPreferredQueueNotFull_whenOffer_thenOfferToPreferred() {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(3);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(3);
                 fill(queues.getLast());
 
                 WorkBatch batch = createBatch();
@@ -467,7 +468,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenPreferredQueueFullButNextNotFull_whenOffer_thenOfferToNext() {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(3);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(3);
                 fill(queues.get(1));
 
                 WorkBatch batch = createBatch();
@@ -482,7 +483,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenPreferredQueueFullAndNextFullButWraparoundNotFull_whenOffer_thenOfferToWraparound() {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(3);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(3);
                 fillAll(queues.subList(1, 3));
 
                 WorkBatch batch = createBatch();
@@ -504,7 +505,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenPreferredQueueEmptyButOtherNonEmpty_whenPoll_thenBackoff() {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
                 addTo(queues.getFirst());
 
                 WorkBatch result = selector.poll(1, queues, trackingBackoff, oneShotSupplier());
@@ -519,7 +520,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenPreferredQueueNonEmpty_whenPoll_thenReturnBatch() {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
                 WorkBatch batch = createBatch();
                 queues.getLast().add(batch);
 
@@ -533,7 +534,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenPreferredQueueFullButOtherNotFull_whenOffer_thenBackoff() {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
                 fill(queues.getLast());
 
                 boolean offered = selector.offer(createBatch(), 1, queues, trackingBackoff,
@@ -548,7 +549,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenPreferredQueueNotFull_whenOffer_thenOfferToPreferred() {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(2);
                 WorkBatch batch = createBatch();
 
                 boolean offered = selector.offer(batch, 1, queues, noOp(), () -> true);
@@ -567,7 +568,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenQueueZeroEmpty_whenPoll_thenBackoff() {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(1);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(1);
 
                 WorkBatch result = selector.poll(0, queues, trackingBackoff, oneShotSupplier());
 
@@ -579,7 +580,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenQueueZeroNonEmpty_whenPoll_thenReturnBatch() {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(1);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(1);
                 WorkBatch batch = createBatch();
                 queues.getFirst().add(batch);
 
@@ -593,7 +594,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenQueueZeroFull_whenOffer_thenBackoff() {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(1);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(1);
                 fillAll(queues);
 
                 boolean offered = selector.offer(createBatch(), 0, queues, trackingBackoff,
@@ -607,7 +608,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenQueueZeroNotFull_whenOffer_thenOfferToQueueZero() {
-                List<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(1);
+                ImmutableList<MpmcArrayQueue<WorkBatch>> queues = jctoolsQueues(1);
                 WorkBatch batch = createBatch();
 
                 boolean offered = selector.offer(batch, 0, queues, noOp(), () -> true);
@@ -623,7 +624,7 @@ class QueueSelectorsTest {
     @Nested
     class BlockingQueueSelectorTests {
 
-        private static List<ArrayBlockingQueue<WorkBatch>> blockingQueues(int count) {
+        private static ImmutableList<ArrayBlockingQueue<WorkBatch>> blockingQueues(int count) {
             return newBoundedImmutableQueueList(count, DEFAULT_QUEUE_CAPACITY,
                     ArrayBlockingQueue::new);
         }
@@ -654,7 +655,7 @@ class QueueSelectorsTest {
             @MethodSource("blockingSelectors")
             void givenNullQueues_whenPoll_thenThrowNPE(
                     QueueSelector<BlockingQueue<WorkBatch>> selector) {
-                List<ArrayBlockingQueue<WorkBatch>> queues = null;
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = null;
 
                 assertThatNullPointerException()
                         .isThrownBy(() -> selector.poll(0, queues, noOp(), () -> true))
@@ -665,7 +666,7 @@ class QueueSelectorsTest {
             @MethodSource("blockingSelectors")
             void givenNullQueues_whenOffer_thenThrowNPE(
                     QueueSelector<BlockingQueue<WorkBatch>> selector) {
-                List<ArrayBlockingQueue<WorkBatch>> queues = null;
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = null;
 
                 WorkBatch batch = createBatch();
                 assertThatNullPointerException()
@@ -677,7 +678,7 @@ class QueueSelectorsTest {
             @MethodSource("blockingSelectors")
             void givenNullBackoff_whenPoll_thenThrowNPE(
                     QueueSelector<BlockingQueue<WorkBatch>> selector) {
-                List<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
 
                 assertThatNullPointerException()
                         .isThrownBy(() -> selector.poll(0, queues, null, () -> true))
@@ -688,7 +689,7 @@ class QueueSelectorsTest {
             @MethodSource("blockingSelectors")
             void givenNullBackoff_whenOffer_thenThrowNPE(
                     QueueSelector<BlockingQueue<WorkBatch>> selector) {
-                List<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
 
                 WorkBatch batch = createBatch();
                 assertThatNullPointerException()
@@ -700,7 +701,7 @@ class QueueSelectorsTest {
             @MethodSource("blockingSelectors")
             void givenNullSupplier_whenPoll_thenThrowNPE(
                     QueueSelector<BlockingQueue<WorkBatch>> selector) {
-                List<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
 
                 assertThatNullPointerException()
                         .isThrownBy(() -> selector.poll(0, queues, noOp(), null))
@@ -711,7 +712,7 @@ class QueueSelectorsTest {
             @MethodSource("blockingSelectors")
             void givenNullSupplier_whenOffer_thenThrowNPE(
                     QueueSelector<BlockingQueue<WorkBatch>> selector) {
-                List<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
 
                 WorkBatch batch = createBatch();
                 assertThatNullPointerException()
@@ -723,7 +724,7 @@ class QueueSelectorsTest {
             @MethodSource("blockingSelectors")
             void givenFalseSupplier_whenPoll_thenReturnNull(
                     QueueSelector<BlockingQueue<WorkBatch>> selector) {
-                List<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
                 addTo(queues.getFirst());
 
                 WorkBatch result = selector.poll(0, queues, noOp(), () -> false);
@@ -738,7 +739,7 @@ class QueueSelectorsTest {
             @MethodSource("blockingSelectors")
             void givenFalseSupplier_whenOffer_thenReturnFalse(
                     QueueSelector<BlockingQueue<WorkBatch>> selector) {
-                List<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
 
                 WorkBatch batch = createBatch();
                 boolean result = selector.offer(batch, 0, queues, noOp(), () -> false);
@@ -754,7 +755,7 @@ class QueueSelectorsTest {
             @MethodSource("blockingSelectors")
             void givenAlreadyInterruptedThread_whenPoll_thenReturnNullAndKeepInterrupted(
                     QueueSelector<BlockingQueue<WorkBatch>> selector) {
-                List<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
                 addTo(queues.getFirst());
 
                 Thread.currentThread().interrupt();
@@ -772,7 +773,7 @@ class QueueSelectorsTest {
             @MethodSource("blockingSelectors")
             void givenAlreadyInterruptedThread_whenOffer_thenReturnFalseAndKeepInterrupted(
                     QueueSelector<BlockingQueue<WorkBatch>> selector) {
-                List<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
 
                 Thread.currentThread().interrupt();
                 WorkBatch batch = createBatch();
@@ -790,7 +791,7 @@ class QueueSelectorsTest {
             @MethodSource("blockingSelectors")
             void givenBlockingPoll_whenThreadInterrupted_thenReturnNullAndSetInterruptStatus(
                     QueueSelector<BlockingQueue<WorkBatch>> selector) throws InterruptedException {
-                List<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
                 AtomicReference<WorkBatch> resultRef = new AtomicReference<>();
                 AtomicReference<Exception> exceptionRef = new AtomicReference<>();
                 AtomicBoolean interruptedRef = new AtomicBoolean(false);
@@ -826,7 +827,7 @@ class QueueSelectorsTest {
             @MethodSource("blockingSelectors")
             void givenBlockingOffer_whenThreadInterrupted_thenReturnFalseAndSetInterruptStatus(
                     QueueSelector<BlockingQueue<WorkBatch>> selector) throws InterruptedException {
-                List<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
                 fillAll(queues);
                 AtomicBoolean resultRef = new AtomicBoolean(true);
                 AtomicBoolean interruptedRef = new AtomicBoolean(false);
@@ -869,7 +870,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenPreferredQueueEmptyButOtherNonEmpty_whenPoll_thenBackoff() {
-                List<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
                 addTo(queues.getFirst());
 
                 WorkBatch result = selector.poll(1, queues, trackingBackoff, oneShotSupplier());
@@ -885,7 +886,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenPreferredQueueNonEmpty_whenPoll_thenReturnBatch() {
-                List<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
                 WorkBatch batch = createBatch();
                 queues.getLast().add(batch);
 
@@ -899,7 +900,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenPreferredQueueFullButOtherNotFull_whenOffer_thenBackoff() {
-                List<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
                 fill(queues.getLast());
 
                 boolean offered = selector.offer(createBatch(), 1, queues, trackingBackoff,
@@ -916,7 +917,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenPreferredQueueNotFull_whenOffer_thenOfferToPreferred() {
-                List<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(2);
                 WorkBatch batch = createBatch();
 
                 boolean offered = selector.offer(batch, 1, queues, noOp(), () -> true);
@@ -935,7 +936,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenQueueZeroEmpty_whenPoll_thenBackoff() {
-                List<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(1);
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(1);
 
                 WorkBatch result = selector.poll(0, queues, trackingBackoff, oneShotSupplier());
 
@@ -948,7 +949,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenQueueZeroNonEmpty_whenPoll_thenReturnBatch() {
-                List<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(1);
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(1);
                 WorkBatch batch = createBatch();
                 queues.getFirst().add(batch);
 
@@ -962,7 +963,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenQueueZeroFull_whenOffer_thenBackoff() {
-                List<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(1);
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(1);
                 fillAll(queues);
 
                 boolean offered = selector.offer(createBatch(), 0, queues, trackingBackoff,
@@ -977,7 +978,7 @@ class QueueSelectorsTest {
 
             @Test
             void givenQueueZeroNotFull_whenOffer_thenOfferToQueueZero() {
-                List<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(1);
+                ImmutableList<ArrayBlockingQueue<WorkBatch>> queues = blockingQueues(1);
                 WorkBatch batch = createBatch();
 
                 boolean offered = selector.offer(batch, 0, queues, noOp(), () -> true);

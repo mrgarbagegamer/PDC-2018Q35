@@ -12,6 +12,7 @@ import java.util.function.BooleanSupplier;
 import com.github.mrgarbagegamer.WorkBatch;
 import com.github.mrgarbagegamer.queues.QueueWrapper.AccessMode;
 import com.github.mrgarbagegamer.queues.QueueWrapper.Boundedness;
+import com.google.common.collect.ImmutableList;
 
 public final class QueueTestFixtures {
 
@@ -171,13 +172,13 @@ public final class QueueTestFixtures {
     private static final QueueSelector<Object> DUMMY_SELECTOR = new QueueSelector<>() {
 
         @Override
-        public WorkBatch poll(int threadId, List<? extends Object> queues, BackoffStrategy backoff,
-                BooleanSupplier shouldContinue) {
+        public WorkBatch poll(int threadId, ImmutableList<? extends Object> queues,
+                BackoffStrategy backoff, BooleanSupplier shouldContinue) {
             return null;
         }
 
         @Override
-        public boolean offer(WorkBatch batch, int threadId, List<? extends Object> queues,
+        public boolean offer(WorkBatch batch, int threadId, ImmutableList<? extends Object> queues,
                 BackoffStrategy backoff, BooleanSupplier shouldContinue) {
             return false;
         }

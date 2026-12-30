@@ -1,21 +1,21 @@
 package com.github.mrgarbagegamer.queues;
 
-import java.util.List;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.BooleanSupplier;
 
 import org.jspecify.annotations.Nullable;
 
 import com.github.mrgarbagegamer.WorkBatch;
+import com.google.common.collect.ImmutableList;
 
 interface QueueSelector<Q> {
 
     @Nullable
-    WorkBatch poll(int threadId, List<? extends Q> queues, BackoffStrategy backoff,
+    WorkBatch poll(int threadId, ImmutableList<? extends Q> queues, BackoffStrategy backoff,
             BooleanSupplier shouldContinue);
 
-    boolean offer(WorkBatch batch, int threadId, List<? extends Q> queues, BackoffStrategy backoff,
-            BooleanSupplier shouldContinue);
+    boolean offer(WorkBatch batch, int threadId, ImmutableList<? extends Q> queues,
+            BackoffStrategy backoff, BooleanSupplier shouldContinue);
 
     @SuppressWarnings("unchecked")
     default <T extends Q> QueueSelector<T> asType() { return (QueueSelector<T>) this; }

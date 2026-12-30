@@ -3,9 +3,8 @@ package com.github.mrgarbagegamer.queues;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeNull;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.utilityClassError;
 
-import java.util.List;
-
 import com.github.mrgarbagegamer.internal.ExcludeFromGeneratedCoverage;
+import com.google.common.collect.ImmutableList;
 import com.google.errorprone.annotations.FormatMethod;
 import com.google.errorprone.annotations.FormatString;
 
@@ -36,8 +35,8 @@ final class QueueListValidator {
     }
 
     static void validateNoOverlap(QueueGroup<?> gtmGroup, QueueGroup<?> mtgGroup) {
-        final List<?> gtmQueues = mustNotBeNull(gtmGroup, "gtmGroup").queues();
-        final List<?> mtgQueues = mustNotBeNull(mtgGroup, "mtgGroup").queues();
+        final ImmutableList<?> gtmQueues = mustNotBeNull(gtmGroup, "gtmGroup").queues();
+        final ImmutableList<?> mtgQueues = mustNotBeNull(mtgGroup, "mtgGroup").queues();
 
         // To minimize the number of comparisons, check the smaller queue against the larger.
         if (gtmQueues.size() < mtgQueues.size()) {
@@ -48,8 +47,8 @@ final class QueueListValidator {
     }
 
     private static void overlapHelper(QueueGroup<?> smaller, QueueGroup<?> larger) {
-        final List<?> smallerQueues = smaller.queues();
-        final List<?> largerQueues = larger.queues();
+        final ImmutableList<?> smallerQueues = smaller.queues();
+        final ImmutableList<?> largerQueues = larger.queues();
 
         // Use a Map with identity-based equality to track seen queues and their indices:
         final Reference2IntMap<Object> seenQueues = new Reference2IntOpenHashMap<>(

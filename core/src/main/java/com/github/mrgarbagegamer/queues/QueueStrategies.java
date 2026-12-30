@@ -303,8 +303,8 @@ public final class QueueStrategies {
                 }
             }
 
-            final void validateAndPreallocate(List<? extends QueueWrapper<G>> wrappedGtm,
-                    List<? extends QueueWrapper<M>> wrappedMtg) {
+            final void validateAndPreallocate(ImmutableList<? extends QueueWrapper<G>> wrappedGtm,
+                    ImmutableList<? extends QueueWrapper<M>> wrappedMtg) {
                 QueueValidationContext.builder(wrappedGtm, wrappedMtg)
                         .generatorPollSelector(
                                 mustBeSet(this.generatorPollSelector, "generatorPollSelector"))
@@ -588,9 +588,9 @@ public final class QueueStrategies {
             @Override
             public BlockingQueueStrategy<G, M> build() {
                 // 1. Wrap the queues:
-                final List<QueueWrapper<G>> wrappedGtmQueues = wrapBlockingQueueList(
+                final ImmutableList<QueueWrapper<G>> wrappedGtmQueues = wrapBlockingQueueList(
                         super.gtmQueues);
-                final List<QueueWrapper<M>> wrappedMtgQueues = wrapBlockingQueueList(
+                final ImmutableList<QueueWrapper<M>> wrappedMtgQueues = wrapBlockingQueueList(
                         super.mtgQueues);
 
                 // 2. Validate and pre-allocate:
@@ -604,14 +604,14 @@ public final class QueueStrategies {
         // Utility methods for creating lists of unwrapped queues (with return types subject to
         // change):
 
-        private static List<DisruptorBlockingQueue<WorkBatch>> newBoundedMpmcList(int listSize,
-                int queueCapacity) {
+        private static ImmutableList<DisruptorBlockingQueue<WorkBatch>> newBoundedMpmcList(
+                int listSize, int queueCapacity) {
             return newBoundedImmutableQueueList(listSize, queueCapacity,
                     DisruptorBlockingQueue::new);
         }
 
-        private static List<PushPullBlockingQueue<WorkBatch>> newBoundedSpscList(int listSize,
-                int queueCapacity) {
+        private static ImmutableList<PushPullBlockingQueue<WorkBatch>> newBoundedSpscList(
+                int listSize, int queueCapacity) {
             return newBoundedImmutableQueueList(listSize, queueCapacity,
                     PushPullBlockingQueue::new);
         }
@@ -852,9 +852,9 @@ public final class QueueStrategies {
             @Override
             public JCToolsQueueStrategy<G, M> build() {
                 // 1. Wrap the queues:
-                final List<QueueWrapper<G>> wrappedGtmQueues = wrapJCToolsQueueList(
+                final ImmutableList<QueueWrapper<G>> wrappedGtmQueues = wrapJCToolsQueueList(
                         super.gtmQueues);
-                final List<QueueWrapper<M>> wrappedMtgQueues = wrapJCToolsQueueList(
+                final ImmutableList<QueueWrapper<M>> wrappedMtgQueues = wrapJCToolsQueueList(
                         super.mtgQueues);
 
                 // 2. Validate and pre-allocate:
@@ -868,7 +868,7 @@ public final class QueueStrategies {
         // Utility method for creating lists of unwrapped queues (with return types subject to
         // change):
 
-        private static List<MpmcArrayQueue<WorkBatch>> newBoundedMpmcList(int listSize,
+        private static ImmutableList<MpmcArrayQueue<WorkBatch>> newBoundedMpmcList(int listSize,
                 int queueCapacity) {
             return newBoundedImmutableQueueList(listSize, queueCapacity, MpmcArrayQueue::new);
         }

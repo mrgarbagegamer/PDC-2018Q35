@@ -1,6 +1,6 @@
 package com.github.mrgarbagegamer.queues;
 
-import static com.github.mrgarbagegamer.internal.ValidationUtils.copyOfNonNullList;
+import static com.github.mrgarbagegamer.internal.ValidationUtils.immutableCopyOfNonNullList;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustBePositive;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeEmpty;
 import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeNull;
@@ -12,6 +12,7 @@ import com.github.mrgarbagegamer.SolverConfiguration;
 import com.github.mrgarbagegamer.WorkBatch;
 import com.github.mrgarbagegamer.internal.ExcludeFromGeneratedCoverage;
 import com.google.common.base.Ascii;
+import com.google.common.collect.ImmutableList;
 import com.google.errorprone.annotations.FormatMethod;
 import com.google.errorprone.annotations.FormatString;
 
@@ -21,7 +22,8 @@ final class QueuePreallocator {
 
     static void preallocate(List<? extends QueueWrapper<?>> mtgQueues,
             SolverConfiguration solverConfig, int batchesPerQueue) {
-        final List<QueueWrapper<?>> nonNullQueues = copyOfNonNullList(mtgQueues, "mtgQueues");
+        final ImmutableList<QueueWrapper<?>> nonNullQueues = immutableCopyOfNonNullList(mtgQueues,
+                "mtgQueues");
         mustNotBeEmpty(nonNullQueues, "mtgQueues");
         mustNotBeNull(solverConfig, "solverConfig");
         mustBePositive(batchesPerQueue, "batchesPerQueue");
@@ -41,7 +43,7 @@ final class QueuePreallocator {
         }
     }
 
-    private static void verifyPreconditions(List<? extends QueueWrapper<?>> mtgQueues,
+    private static void verifyPreconditions(ImmutableList<? extends QueueWrapper<?>> mtgQueues,
             int batchesPerQueue) {
         for (int queueIndex = 0; queueIndex < mtgQueues.size(); queueIndex++) {
             final var queue = mtgQueues.get(queueIndex);

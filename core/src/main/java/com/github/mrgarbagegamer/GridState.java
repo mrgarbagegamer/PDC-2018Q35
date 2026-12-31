@@ -54,7 +54,13 @@ public record GridState(long lowerState, long upperState) {
     }
 
     public ShortList findTrueCells() {
-        ShortList trueCellsList = new ShortArrayList();
+        int trueCount = this.getTrueCount();
+
+        if (trueCount == 0) {
+            return ShortList.of();
+        }
+
+        ShortArrayList trueCellsList = new ShortArrayList(trueCount);
 
         long lowerCopy = this.lowerState;
         long upperCopy = this.upperState;
@@ -69,7 +75,9 @@ public record GridState(long lowerState, long upperState) {
             upperCopy &= (upperCopy - 1);
         }
 
-        return new ShortImmutableList(trueCellsList);
+        // Since trueCount is the size of the list, we can create a ShortImmutableList directly from
+        // the elements array without a copy.
+        return new ShortImmutableList(trueCellsList.elements());
     }
 
     public ShortList findTrueCells(Grid.ValueFormat format) {

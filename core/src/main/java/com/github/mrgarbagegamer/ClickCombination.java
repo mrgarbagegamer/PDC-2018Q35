@@ -10,7 +10,6 @@ import java.util.stream.Collectors;
 import com.google.errorprone.annotations.Immutable;
 
 import it.unimi.dsi.fastutil.shorts.ShortArrayList;
-import it.unimi.dsi.fastutil.shorts.ShortImmutableList;
 import it.unimi.dsi.fastutil.shorts.ShortIterator;
 import it.unimi.dsi.fastutil.shorts.ShortIterators;
 import it.unimi.dsi.fastutil.shorts.ShortList;
@@ -244,7 +243,7 @@ public record ClickCombination(long lowerMask, long upperMask) {
             return ShortList.of();
         }
 
-        ShortList result = new ShortArrayList(length);
+        ShortArrayList result = new ShortArrayList(length);
 
         long lowerCopy = this.lowerMask;
         long upperCopy = this.upperMask;
@@ -259,7 +258,7 @@ public record ClickCombination(long lowerMask, long upperMask) {
             upperCopy &= (upperCopy - 1);
         }
 
-        return new ShortImmutableList(result);
+        return ShortList.of(result.elements());
     }
 
     /**

@@ -220,10 +220,13 @@ public abstract class Grid {
 
         private static ShortList replaceAllSafely(Iterable<? extends Short> iterable,
                 ShortUnaryOperator operator) {
-            ShortList result = ShortIterators
-                    .pour(ShortIterators.asShortIterator(iterable.iterator()));
+            // Preserve the size + type of the input if it's a Collection.
+            ShortArrayList result = iterable instanceof Collection<? extends Short> c
+                    ? new ShortArrayList(c)
+                    : new ShortArrayList(ShortIterators.asShortIterator(iterable.iterator()));
             result.replaceAll(operator);
-            return new ShortImmutableList(result);
+            result.trim();
+            return ShortList.of(result.elements());
         }
 
         static ShortList indexIterableToPackedList(Iterable<? extends Short> indices) {
@@ -625,14 +628,15 @@ public abstract class Grid {
     public static Grid withInitial(GridState state) { return builder().from(state).build(); }
 
     public static final ShortList invertCombination(ShortList clicks) {
-        final ShortList inverted = new ShortArrayList(NUM_CELLS - clicks.size());
+        final ShortArrayList inverted = new ShortArrayList(NUM_CELLS - clicks.size());
         for (short click = 0; click < NUM_CELLS; click++) {
             if (!clicks.contains(click)) {
                 inverted.add(click);
             }
         }
+        inverted.trim();
 
-        return new ShortImmutableList(inverted); // Make an immutable copy.
+        return ShortList.of(inverted.elements());
     }
 
     /**

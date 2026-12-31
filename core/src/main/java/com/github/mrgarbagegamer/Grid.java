@@ -308,6 +308,9 @@ public abstract class Grid {
     // TODO: Consider using a GridState to house the initial state variables
     private final long initialLowerState, initialUpperState;
 
+    private static final short[] EVEN_ROW_OFFSETS = {-101, -100, -1, 1, 99, 100};
+    private static final short[] ODD_ROW_OFFSETS = {-100, -99, -1, 1, 100, 101};
+
     private static final ImmutableList<ShortImmutableList> ADJACENT_CELLS = IntStream
             .range(0, NUM_CELLS).mapToObj(i -> computeAdjacents((short) i))
             .collect(ImmutableList.toImmutableList());
@@ -352,6 +355,13 @@ public abstract class Grid {
         return mask;
     }
 
+    private static boolean isValidPackedCell(short packedCell) {
+        int r = packedCell / 100;
+        int c = packedCell % 100;
+        return r >= 0 && r < NUM_ROWS && c >= 0
+                && c < ((r % 2 == 0) ? EVEN_NUM_COLS : ODD_NUM_COLS);
+    }
+
     // TODO: Make this private after refactoring GridTest
     static final ShortImmutableList computeAdjacents(short cell, ValueFormat inputFormat,
             ValueFormat outputFormat) {
@@ -364,39 +374,22 @@ public abstract class Grid {
             case PACKED -> {} // Already in PackedInt format, no conversion needed
         }
 
-        ShortArrayList affectedPieces = new ShortArrayList(6);
+        ShortUnaryOperator conversionOperator = switch (outputFormat) {
+            case INDEX -> ValueFormat::packedToIndex;
+            case PACKED -> ShortUnaryOperator.identity();
+        };
 
-        if ((cell / 100) % 2 == 0) { // even rows with 16 columns
-            affectedPieces.add((short) (cell - 101)); // (row - 1, col - 1)
-            affectedPieces.add((short) (cell - 100)); // (row - 1, col)
-            affectedPieces.add((short) (cell - 1)); // (row, col - 1)
-            affectedPieces.add((short) (cell + 1)); // (row, col + 1)
-            affectedPieces.add((short) (cell + 99)); // (row + 1, col - 1)
-            affectedPieces.add((short) (cell + 100)); // (row + 1, col)
-        } else { // odd rows with 15 columns (the same offsets but with signs flipped)
-            affectedPieces.add((short) (cell - 100)); // (row - 1, col)
-            affectedPieces.add((short) (cell - 99)); // (row - 1, col + 1)
-            affectedPieces.add((short) (cell - 1)); // (row, col - 1)
-            affectedPieces.add((short) (cell + 1)); // (row, col + 1)
-            affectedPieces.add((short) (cell + 100)); // (row + 1, col)
-            affectedPieces.add((short) (cell + 101)); // (row + 1, col + 1)
+        final short[] offsets = (cell / 100) % 2 == 0 ? EVEN_ROW_OFFSETS : ODD_ROW_OFFSETS;
+
+        ShortArrayList adjacent = new ShortArrayList(offsets.length);
+
+        for (short offset : offsets) {
+            short neighbor = (short) (cell + offset);
+            if (isValidPackedCell(neighbor))
+                adjacent.add(conversionOperator.apply(neighbor));
         }
-
-        // Remove out-of-bounds cells
-        affectedPieces.removeIf(key -> {
-            int r = key / 100, c = key % 100;
-            return r < 0 || r >= NUM_ROWS || c < 0
-                    || c >= ((r % 2 == 0) ? EVEN_NUM_COLS : ODD_NUM_COLS);
-        });
-
-        switch (outputFormat) {
-            case INDEX -> affectedPieces.replaceAll(ValueFormat::packedToIndex);
-            case PACKED -> {} // Already in PackedInt format, no conversion needed
-        }
-
-        affectedPieces.trim();
-
-        return ShortImmutableList.of(affectedPieces.elements());
+        adjacent.trim();
+        return ShortImmutableList.of(adjacent.elements());
     }
 
     static final ShortImmutableList computeAdjacents(short cell, ValueFormat format) {

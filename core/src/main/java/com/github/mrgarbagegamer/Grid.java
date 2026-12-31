@@ -4,6 +4,7 @@ import static com.github.mrgarbagegamer.internal.ValidationUtils.mustNotBeNull;
 import static com.google.common.base.Preconditions.checkArgument;
 
 import java.util.Arrays;
+import java.util.Collection;
 
 import org.jspecify.annotations.Nullable;
 
@@ -347,24 +348,6 @@ public abstract class Grid {
      * @memory Fixed memory footprint as a {@code short[][]}.
      */
     private static final short[][] adjacencyArray = new short[NUM_CELLS][]; // Index format
-    /**
-     * A pre-computed boolean matrix for {@code O(1)} adjacency checks between any two cells.
-     *
-     * <p>
-     * An entry {@code ADJACENCY_CACHE[i][j]} is {@code true} if cell {@code i} and cell {@code j}
-     * are adjacent. This cache is used by {@link #areAdjacent(short, short)} to provide
-     * near-instantaneous lookups. While not used in most hot paths, it is a useful utility for
-     * specific algorithmic checks.
-     * </p>
-     *
-     * @see #NUM_CELLS
-     * @since 2025.06 - {@code O(1)} Adjacency Check
-     * @performance {@code O(1)} lookup time.
-     * @threading Thread-safe as a {@code static final} constant after class initialization.
-     */
-    // TODO: Consider a different structure for better immutability
-    private static final boolean[][] ADJACENCY_CACHE = new boolean[NUM_CELLS][NUM_CELLS]; // Index
-                                                                                          // format
 
     // We don't necessarily need to worry too much about how optimized this block
     // is, since it's only run once at startup.
@@ -372,18 +355,11 @@ public abstract class Grid {
     static {
         for (short cell = 0; cell < NUM_CELLS; cell++) {
             ShortList adjSet = computeAdjacents(cell, ValueFormat.INDEX, ValueFormat.INDEX);
-            short[] adjArr = new short[adjSet.size()];
-            int idx = 0;
 
             // Initialize bitmask for this cell
             long[] mask = new long[2];
             for (ShortIterator it = adjSet.iterator(); it.hasNext();) {
                 short adjacent = it.nextShort();
-                adjArr[idx++] = adjacent;
-
-                // Fill legacy adjacency cache
-                ADJACENCY_CACHE[cell][adjacent] = true;
-                ADJACENCY_CACHE[adjacent][cell] = true;
 
                 // Build bitmask for this adjacency
                 int longIndex = adjacent / 64;
@@ -391,7 +367,7 @@ public abstract class Grid {
                 mask[longIndex] |= (1L << bitPosition);
             }
 
-            adjacencyArray[cell] = adjArr;
+            adjacencyArray[cell] = adjSet.toShortArray();
             ADJACENCY_MASKS[cell] = mask;
         }
     }
@@ -610,8 +586,14 @@ public abstract class Grid {
     }
 
     public static final boolean areAdjacent(short cellA, short cellB) {
-        // TODO: Add a bounds check on cellA and cellB
-        return ADJACENCY_CACHE[cellA][cellB];
+        checkGridIndex(cellA);
+        checkGridIndex(cellB);
+
+        // Implement this using the adjacency masks to reduce the need for a separate cache:
+        int longIndex = cellA / 64;
+        int bitPosition = cellA % 64;
+        long mask = ADJACENCY_MASKS[cellB][longIndex];
+        return (mask & (1L << bitPosition)) != 0;
     }
 
     public static final boolean areAdjacent(short cellA, short cellB, ValueFormat format) {
@@ -720,9 +702,11 @@ public abstract class Grid {
         return 31 * Long.hashCode(this.lowerState) + Long.hashCode(this.upperState);
     }
 
-    static short checkGridIndex(short index) {
-        checkArgument(index >= 0 && index < Grid.NUM_CELLS, "index %s is out of bounds [0, %s]",
-                index, Grid.NUM_CELLS - 1);
+    static short checkGridIndex(short index) { return checkGridIndex(index, "index"); }
+
+    static short checkGridIndex(short index, String name) {
+        checkArgument(index >= 0 && index < Grid.NUM_CELLS, "%s (%s) is out of bounds [0, %s]",
+                name, index, Grid.NUM_CELLS - 1);
         return index;
     }
 

@@ -5,8 +5,11 @@ import static com.google.common.base.Preconditions.checkArgument;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.stream.IntStream;
 
 import org.jspecify.annotations.Nullable;
+
+import com.google.common.collect.ImmutableList;
 
 import it.unimi.dsi.fastutil.shorts.ShortArrayList;
 import it.unimi.dsi.fastutil.shorts.ShortImmutableList;
@@ -219,7 +222,7 @@ public abstract class Grid {
                 return (short) (6 * 100 + (index - ROW_OFFSETS.getShort(6)));
         }
 
-        private static ShortList replaceAllSafely(Iterable<? extends Short> iterable,
+        private static ShortImmutableList replaceAllSafely(Iterable<? extends Short> iterable,
                 ShortUnaryOperator operator) {
             // Preserve the size + type of the input if it's a Collection.
             ShortArrayList result = iterable instanceof Collection<? extends Short> c
@@ -227,14 +230,15 @@ public abstract class Grid {
                     : new ShortArrayList(ShortIterators.asShortIterator(iterable.iterator()));
             result.replaceAll(operator);
             result.trim();
-            return ShortList.of(result.elements());
+            return ShortImmutableList.of(result.elements());
         }
 
-        static ShortList indexIterableToPackedList(Iterable<? extends Short> indices) {
+        static ShortImmutableList indexIterableToPackedList(Iterable<? extends Short> indices) {
             return replaceAllSafely(indices, ValueFormat::indexToPacked);
         }
 
-        static ShortList packedIterableToIndexList(Iterable<? extends Short> packedValues) {
+        static ShortImmutableList packedIterableToIndexList(
+                Iterable<? extends Short> packedValues) {
             return replaceAllSafely(packedValues, ValueFormat::packedToIndex);
         }
     }
@@ -304,6 +308,10 @@ public abstract class Grid {
     // TODO: Consider using a GridState to house the initial state variables
     private final long initialLowerState, initialUpperState;
 
+    private static final ImmutableList<ShortImmutableList> ADJACENT_CELLS = IntStream
+            .range(0, NUM_CELLS).mapToObj(i -> computeAdjacents((short) i))
+            .collect(ImmutableList.toImmutableList());
+
     /**
      * Pre-computed bitmasks representing the result of clicking each cell.
      *
@@ -326,76 +334,46 @@ public abstract class Grid {
      * @threading Thread-safe as a {@code static final} constant after class initialization.
      * @memory Fixed memory footprint of ~{@code NUM_CELLS × 2 × 8} bytes as a {@code long[][]}.
      */
-    private static final long[][] ADJACENCY_MASKS = new long[NUM_CELLS][2];
-    // TODO: Consider preventing mutability of adjacencyArray through a structure like a
-    // List<ShortImmutableList>
-    /**
-     * A pre-computed table storing the adjacent cells for each cell as an array of indices.
-     *
-     * <p>
-     * Each entry {@code adjacencyArray[i]} contains a {@code short[]} listing the neighbors of cell
-     * {@code i} in {@link ValueFormat#INDEX} format. This structure provides {@code O(1)} lookups
-     * for the {@link #findAdjacents(short, ValueFormat, ValueFormat)} method and serves as a legacy
-     * alternative to the bitmask-based approach, used in parts of the code that require iterating
-     * over neighbors.
-     * </p>
-     *
-     * @see #NUM_CELLS
-     * @see #computeAdjacents(short, ValueFormat, ValueFormat)
-     * @since 2025.05 - Adjacency Storage Optimization
-     * @performance {@code O(1)} lookup time.
-     * @threading Thread-safe as a {@code static final} constant after class initialization.
-     * @memory Fixed memory footprint as a {@code short[][]}.
-     */
-    private static final short[][] adjacencyArray = new short[NUM_CELLS][]; // Index format
+    private static final long[][] ADJACENCY_MASKS = ADJACENT_CELLS.stream()
+            .map(Grid::createMaskForCells).toArray(long[][]::new);
 
-    // We don't necessarily need to worry too much about how optimized this block
-    // is, since it's only run once at startup.
-    // TODO: Break this static initializer into a few methods for better organization
-    static {
-        for (short cell = 0; cell < NUM_CELLS; cell++) {
-            ShortList adjSet = computeAdjacents(cell, ValueFormat.INDEX, ValueFormat.INDEX);
+    private static long[] createMaskForCells(ShortList adjacentCells) {
+        long[] mask = new long[2];
 
-            // Initialize bitmask for this cell
-            long[] mask = new long[2];
-            for (ShortIterator it = adjSet.iterator(); it.hasNext();) {
-                short adjacent = it.nextShort();
+        for (ShortIterator it = adjacentCells.iterator(); it.hasNext();) {
+            short adjacent = it.nextShort();
 
-                // Build bitmask for this adjacency
-                int longIndex = adjacent / 64;
-                int bitPosition = adjacent % 64;
-                mask[longIndex] |= (1L << bitPosition);
-            }
-
-            adjacencyArray[cell] = adjSet.toShortArray();
-            ADJACENCY_MASKS[cell] = mask;
+            // Build bitmask for this adjacency
+            int longIndex = adjacent / 64;
+            int bitPosition = adjacent % 64;
+            mask[longIndex] |= (1L << bitPosition);
         }
+
+        return mask;
     }
 
     // TODO: Make this private after refactoring GridTest
-    static final ShortList computeAdjacents(short cell, ValueFormat inputFormat,
+    static final ShortImmutableList computeAdjacents(short cell, ValueFormat inputFormat,
             ValueFormat outputFormat) {
-        ShortList affectedPieces = new ShortArrayList(6);
+        mustNotBeNull(inputFormat, "inputFormat");
+        mustNotBeNull(outputFormat, "outputFormat");
 
         // We need to handle different formats for adjacency
         switch (inputFormat) {
             case INDEX -> cell = ValueFormat.indexToPacked(cell);
             case PACKED -> {} // Already in PackedInt format, no conversion needed
-            case null -> throw new NullPointerException("Input format cannot be null.");
         }
 
-        int row = cell / 100;
+        ShortArrayList affectedPieces = new ShortArrayList(6);
 
-        if (row % 2 == 0) // even rows with 16 columns
-        {
+        if ((cell / 100) % 2 == 0) { // even rows with 16 columns
             affectedPieces.add((short) (cell - 101)); // (row - 1, col - 1)
             affectedPieces.add((short) (cell - 100)); // (row - 1, col)
             affectedPieces.add((short) (cell - 1)); // (row, col - 1)
             affectedPieces.add((short) (cell + 1)); // (row, col + 1)
             affectedPieces.add((short) (cell + 99)); // (row + 1, col - 1)
             affectedPieces.add((short) (cell + 100)); // (row + 1, col)
-        } else // odd rows with 15 columns
-        {
+        } else { // odd rows with 15 columns (the same offsets but with signs flipped)
             affectedPieces.add((short) (cell - 100)); // (row - 1, col)
             affectedPieces.add((short) (cell - 99)); // (row - 1, col + 1)
             affectedPieces.add((short) (cell - 1)); // (row, col - 1)
@@ -414,40 +392,40 @@ public abstract class Grid {
         switch (outputFormat) {
             case INDEX -> affectedPieces.replaceAll(ValueFormat::packedToIndex);
             case PACKED -> {} // Already in PackedInt format, no conversion needed
-            case null -> throw new NullPointerException("Output format cannot be null.");
         }
 
-        return affectedPieces;
+        affectedPieces.trim();
+
+        return ShortImmutableList.of(affectedPieces.elements());
     }
 
-    static final ShortList computeAdjacents(short cell, ValueFormat format) {
+    static final ShortImmutableList computeAdjacents(short cell, ValueFormat format) {
         return computeAdjacents(cell, format, format);
     }
 
-    static final ShortList computeAdjacents(short cell) {
+    static final ShortImmutableList computeAdjacents(short cell) {
         return computeAdjacents(cell, ValueFormat.INDEX);
     }
 
-    public static final ShortList findAdjacents(short cell) {
-        checkArgument(cell >= 0 && cell < NUM_CELLS, "cell must be in range [0, %s], but was %s",
-                NUM_CELLS - 1, cell);
-        return ShortList.of(adjacencyArray[cell].clone());
+    public static final ShortImmutableList findAdjacents(short cell) {
+        checkGridIndex(cell);
+        return ADJACENT_CELLS.get(cell);
     }
 
-    public static final ShortList findAdjacents(short cell, ValueFormat inputFormat,
+    public static final ShortImmutableList findAdjacents(short cell, ValueFormat inputFormat,
             ValueFormat outputFormat) {
+        mustNotBeNull(inputFormat, "inputFormat");
+        mustNotBeNull(outputFormat, "outputFormat");
         final short index = switch (inputFormat) {
             case PACKED -> ValueFormat.packedToIndex(cell);
             case INDEX -> cell;
-            case null -> throw new NullPointerException("inputFormat must not be null");
         };
 
-        final ShortList outputList = findAdjacents(index);
+        final ShortImmutableList outputList = findAdjacents(index);
 
         return switch (outputFormat) {
             case INDEX -> outputList;
             case PACKED -> ValueFormat.indexIterableToPackedList(outputList);
-            case null -> throw new NullPointerException("outputFormat must not be null");
         };
     }
 

@@ -50,8 +50,8 @@ public class StartYourMonkeys {
         try {
             switch (userInput.length) {
                 case 3:
-                    configBuilder.baseGrid(SolverConfiguration
-                            .createGridForPuzzle(Integer.parseInt(userInput[2])));
+                    configBuilder.baseGridState(
+                            SolverConfiguration.gridStateForPuzzle(Integer.parseInt(userInput[2])));
                     // Fall through to set numThreads and numClicks
                 case 2:
                     configBuilder.numThreads(Integer.parseInt(userInput[1]));

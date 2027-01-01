@@ -35,6 +35,11 @@ package com.github.mrgarbagegamer;
  */
 public class Grid22 extends Grid {
     /**
+     * The initial state of the Q22 puzzle, represented as a {@link GridState} object.
+     */
+    public static final GridState STATE = new GridState(3293960916490350006L, 15078939901952L);
+
+    /**
      * Default constructor for {@code Grid22}.
      * 
      * @since 2026.01 - Copy Constructor Standardization
@@ -42,7 +47,7 @@ public class Grid22 extends Grid {
      * @threading Thread-safe; each instance is independent.
      * @memory Allocates a new {@code Grid22} instance.
      */
-    public Grid22() { super(3293960916490350006L, 15078939901952L); }
+    public Grid22() { super(STATE); }
 
     /**
      * Copy constructor for {@code Grid22}. Since this constructor does not limit the type of the

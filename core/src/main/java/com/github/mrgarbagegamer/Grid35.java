@@ -35,6 +35,11 @@ package com.github.mrgarbagegamer;
  */
 public class Grid35 extends Grid {
     /**
+     * The initial state of the Q35 puzzle, represented as a {@link GridState} object.
+     */
+    public static final GridState STATE = new GridState(45036546029518848L, 32L);
+
+    /**
      * Default constructor for {@code Grid35}.
      * 
      * @since 2026.01 - Copy Constructor Standardization
@@ -42,7 +47,7 @@ public class Grid35 extends Grid {
      * @threading Thread-safe; each instance is independent.
      * @memory Allocates a new {@code Grid35} instance.
      */
-    public Grid35() { super(45036546029518848L, 32L); }
+    public Grid35() { super(STATE); }
 
     /**
      * Copy constructor for {@code Grid35}. Since this constructor does not limit the type of the

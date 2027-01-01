@@ -305,8 +305,7 @@ public abstract class Grid {
 
     private long lowerState, upperState;
 
-    // TODO: Consider using a GridState to house the initial state variables
-    private final long initialLowerState, initialUpperState;
+    private final GridState initialState;
 
     private static final short[] EVEN_ROW_OFFSETS = {-101, -100, -1, 1, 99, 100};
     private static final short[] ODD_ROW_OFFSETS = {-100, -99, -1, 1, 100, 101};
@@ -426,18 +425,16 @@ public abstract class Grid {
         return findAdjacents(cell, format, format);
     }
 
-    protected Grid(long initialLowerState, long initialUpperState) {
-        this.initialLowerState = initialLowerState;
-        this.initialUpperState = initialUpperState;
-        this.lowerState = initialLowerState;
-        this.upperState = initialUpperState;
+    protected Grid(GridState initialState) {
+        this.initialState = mustNotBeNull(initialState, "initialState");
+        this.lowerState = this.initialState.lowerState();
+        this.upperState = this.initialState.upperState();
     }
 
     protected Grid(Grid other) {
+        this.initialState = other.initialState;
         this.lowerState = other.lowerState;
         this.upperState = other.upperState;
-        this.initialLowerState = other.initialLowerState;
-        this.initialUpperState = other.initialUpperState;
     }
 
     /**
@@ -462,8 +459,8 @@ public abstract class Grid {
 
     // TODO: Update Javadocs
     public final void initialize() {
-        this.lowerState = this.initialLowerState;
-        this.upperState = this.initialUpperState;
+        this.lowerState = this.initialState.lowerState();
+        this.upperState = this.initialState.upperState();
     }
 
     public final void click(short cell) {
@@ -682,7 +679,9 @@ public abstract class Grid {
     }
 
     private static final class CustomGrid extends Grid {
-        private CustomGrid(Builder builder) { super(builder.lowerState, builder.upperState); }
+        private CustomGrid(Builder builder) {
+            super(new GridState(builder.lowerState, builder.upperState));
+        }
 
         private CustomGrid(Grid other) { super(other); }
 

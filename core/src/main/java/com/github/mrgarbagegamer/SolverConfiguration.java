@@ -41,7 +41,7 @@ public final class SolverConfiguration {
 
     public static SolverConfiguration forPuzzle(int numClicks, int numThreads, int puzzleNumber) {
         return builder().numClicks(numClicks).numThreads(numThreads)
-                .baseGridState(createGridForPuzzle(puzzleNumber).toGridState()).build();
+                .baseGridState(gridStateForPuzzle(puzzleNumber)).build();
     }
 
     public static SolverConfiguration forPuzzle(int numClicks, int numThreads) {
@@ -52,11 +52,11 @@ public final class SolverConfiguration {
         return builder().numClicks(numClicks).build();
     }
 
-    public static Grid createGridForPuzzle(int puzzleNumber) {
+    public static GridState gridStateForPuzzle(int puzzleNumber) {
         return switch (puzzleNumber) {
-            case 13 -> new Grid13();
-            case 22 -> new Grid22();
-            case 35 -> new Grid35();
+            case 13 -> Grid13.STATE;
+            case 22 -> Grid22.STATE;
+            case 35 -> Grid35.STATE;
             default -> throw new IllegalArgumentException(
                     "Unsupported puzzle number: " + puzzleNumber);
         };

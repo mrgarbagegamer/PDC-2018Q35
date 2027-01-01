@@ -35,6 +35,11 @@ package com.github.mrgarbagegamer;
  */
 public class Grid13 extends Grid {
     /**
+     * The initial state of the Q13 puzzle, represented as a {@link GridState} object.
+     */
+    public static final GridState STATE = new GridState(-6917317925703516160L, 8191L);
+
+    /**
      * Default constructor for {@code Grid13}.
      * 
      * @since 2026.01 - Copy Constructor Standardization
@@ -43,7 +48,7 @@ public class Grid13 extends Grid {
      * @memory Allocates a new {@code Grid13} instance.
      */
     public Grid13() {
-        super(-6917317925703516160L, 8191L);
+        super(STATE);
 
         // Initial clicks for Q13 (pre computed in index format to avoid recalculations)
         // this.click((short)48); // row 3, col 0
